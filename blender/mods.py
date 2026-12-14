@@ -12,21 +12,19 @@ Measured anchors (probe_surf.py): roof z ~1.10-1.13 (x +-0.7, y -0.1..0.7), roof
 y -0.22..-0.27, windscreen header y ~0.86 at z 1.0, frame rails x +-0.5 z ~0.22, fifth-wheel plate x +-0.4 z 0.34
 from y -0.6 back, stock stacks x +-0.93 y -0.37 with the smoke bones at z ~1.5, grille face y ~2.33.
 """
-import math
+import math, os, sys
 import bpy, bmesh
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 from bl_ext.user_default.sollumz.sollumz_properties import LODLevel
-import geo
-from geo import bend, resample
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parts", d) for d in ("lib", "engines")]
+import geo  # parts/lib/geo.py
+import detroit_6071
+from geo import S, bend, hull2, oface, prism, resample, superellipse
 
 HEAD_L, HEAD_R, REV_L, REV_R = 1, 2, 12, 13  # light ids (vertex alpha): extra lamps glow with these
 BODY = ("chassis", "bodyshell", "door_", "bonnet", "windscreen", "window_", "shellworn")
 Q_LEVELS = {1.0: LODLevel.HIGH, 0.5: LODLevel.MEDIUM, 0.25: LODLevel.LOW}
-
-
-def S(n, q, lo=4):
-    return max(lo, int(round(n * q)))
 
 
 def cell(colour):
@@ -1341,14 +1339,6 @@ def fender_inner_z(y, x):
     return crown_z(y) - se_z(X_C - x, X_C - X_IN, D_IN)
 
 
-def oface(b, pts, uvs, mat, toward, smooth=True):
-    """a face wound to look along `toward`."""
-    n = (pts[1] - pts[0]).cross(pts[-1] - pts[0])
-    if n.dot(toward) < 0:
-        pts, uvs = pts[::-1], uvs[::-1]
-    b.face(pts, uvs, mat, smooth=smooth)
-
-
 def skin(b, G, mo, mi, outward, t=0.006, caps=(False, False), rims=(True, True)):
     """thin two-sided smooth panel from a point grid G[i][j]: outer faces (mo) look the way `outward` points at the
     grid's middle, an inner copy (mi) t behind them; rims along the first / last column; caps close the first / last
@@ -1682,132 +1672,17 @@ EY0, EY1, CZ = 1.36, 1.92, -0.19  # block rear / front faces, crank centre z
 BLOWER = (-0.215, 0.05, 0.075, 0.10)  # centre x, z, half width, half height
 
 
-def superellipse(cx, cz, a, h, n=4.0, segs=16, flat=None):
-    """closed (x, z) profile, counter-clockwise seen from +y. flat: a z below which the profile is cut flat (a lid)."""
-    pts = []
-    for i in range(segs):
-        t = 2 * math.pi * i / segs
-        c, s_ = math.cos(t), math.sin(t)
-        x, z = cx + a * math.copysign(abs(c) ** (2 / n), c), cz + h * math.copysign(abs(s_) ** (2 / n), s_)
-        pts.append((x, max(z, flat) if flat is not None else z))
-    return pts
-
-
-def prism(b, prof, y0, y1, mat, caps=True):
-    """the closed (x, z) profile swept straight along y from y0 to y1: smooth sides, flat end caps."""
-    P0, P1 = [V((x, y0, z)) for x, z in prof], [V((x, y1, z)) for x, z in prof]
-    n, L, u = len(prof), y1 - y0, 0.0
-    for i in range(n):
-        j = (i + 1) % n
-        d = (P0[j] - P0[i]).length
-        oface(b, [P0[i], P0[j], P1[j], P1[i]], [(u, 0), (u + d, 0), (u + d, L), (u, L)], mat,
-              (P0[i] + P0[j]) / 2 - sum(P0, V()) / n)
-        u += d
-    if caps:
-        oface(b, P0, [(x, z) for x, z in prof], mat, V((0, -1, 0)), smooth=False)
-        oface(b, P1, [(x, z) for x, z in prof], mat, V((0, 1, 0)), smooth=False)
-
-
-def hull2(pts):
-    """convex hull of 2D points, counter-clockwise (monotone chain)."""
-    pts = sorted(set(pts))
-    cross = lambda o, a, c: (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0])
-    lo, hi = [], []
-    for p in pts:
-        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
-            lo.pop()
-        lo.append(p)
-    for p in reversed(pts):
-        while len(hi) >= 2 and cross(hi[-2], hi[-1], p) <= 0:
-            hi.pop()
-        hi.append(p)
-    return lo[:-1] + hi[:-1]
-
-
 def engine_6071(b, k, q):
-    m, eng = k.m, k.m["engine"]
-    sg = S(16, q, 8)
-    ym = (EY0 + EY1) / 2
-    # block, pan rail flange, sump, cylinder head, rocker cover with its flange
-    b.box((0, ym, -0.02), (0.24, EY1 - EY0, 0.36), eng)
-    b.box((0, ym, -0.205), (0.27, EY1 - EY0 - 0.02, 0.012), eng)
-    prism(b, [(-0.11, -0.21), (0.11, -0.21), (0.095, -0.31), (-0.095, -0.31)], EY0 + 0.03, EY1 - 0.02, eng)
-    b.box((0, ym, 0.20), (0.25, EY1 - EY0 - 0.01, 0.08), eng)
-    b.box((0, ym, 0.247), (0.25, EY1 - EY0 - 0.03, 0.012), eng)
-    prism(b, superellipse(0, 0.247, 0.115, 0.095, 4.0, sg, flat=0.247), EY0 + 0.025, EY1 - 0.025, eng)
-    # flywheel housing behind, timing gear cover in front
-    b.cyl((0, EY0, CZ + 0.1), (0, EY0 - 0.07, CZ + 0.1), 0.2, eng, segs=sg, r1=0.16)
-    b.box((0, EY1 + 0.015, 0.0), (0.30, 0.03, 0.44), eng)
-    if q >= 0.5:
-        for y in (EY0 + 0.07, ym, EY1 - 0.07):  # rocker cover hold-down studs, filler cap, nameplate
-            b.bolt((0, y, 0.343), (0, 0, 1), m["galv"], r=0.012, h=0.012)
-        b.cyl((0.06, EY0 + 0.12, 0.31), (0.06, EY0 + 0.12, 0.36), 0.022, m["galv"], segs=S(10, q, 6))
-        b.cyl((0.06, EY0 + 0.12, 0.36), (0.06, EY0 + 0.12, 0.372), 0.03, m["rubber"], segs=S(10, q, 6))
-        b.box((0, ym + 0.1, 0.343), (0.07, 0.16, 0.004), m["chrome"])
-        bolts(b, k, q, [V((sx * 0.026, ym + 0.1 + sy * 0.07, 0.346)) for sx in (-1, 1) for sy in (-1, 1)], (0, 0, 1),
-              mat="chrome", r=0.004)
-        for i in range(6):  # air box hand-hole covers along the blower side under it, head bolts along both edges
-            b.box((-0.122, EY0 + 0.05 + i * 0.092, -0.11), (0.006, 0.06, 0.05), eng)
-        bolts(b, k, q, [V((sx * 0.118, EY0 + 0.04 + i * 0.096, 0.242)) for sx in (-1, 1) for i in range(6)], (0, 0, 1), r=0.006)
-    # Roots blower on the left: lobed housing, end covers, adapter to the block, air inlet housing, oil-bath cleaner
-    bx, bz, ba, bh = BLOWER
-    prism(b, superellipse(bx, bz, ba, bh, 3.0, sg), EY0 + 0.06, EY1 - 0.08, eng)
-    for y0, y1 in ((EY0 + 0.04, EY0 + 0.06), (EY1 - 0.08, EY1 - 0.06)):
-        prism(b, superellipse(bx, bz, ba + 0.012, bh + 0.012, 3.0, sg), y0, y1, eng)
-        if q >= 0.5:
-            y = y0 if y0 < ym else y1
-            bolts(b, k, q, [V((bx + (ba + 0.004) * math.cos(t), y + (-0.002 if y0 < ym else 0.002), bz + (bh + 0.004) * math.sin(t)))
-                            for t in (2 * math.pi * i / 6 + 0.5 for i in range(6))], (0, -1 if y0 < ym else 1, 0), r=0.006)
-    b.box((-0.13, ym - 0.01, bz), (0.03, EY1 - EY0 - 0.18, 0.12), eng)
-    b.box((bx - ba - 0.02, ym, bz), (0.04, 0.16, 0.14), eng)
-    cx, cy = bx - ba - 0.095, ym
-    b.cyl((cx, cy, -0.05), (cx, cy, 0.24), 0.07, eng, segs=sg)
-    b.revolve([(0.078, 0.0), (0.078, 0.02), (0.06, 0.045), (0.0, 0.055)], (cx, cy, 0.24), (0, 0, 1), eng, segs=sg)
-    if q >= 0.5:
-        b.tube([V((cx + 0.072 * math.cos(t), cy + 0.072 * math.sin(t), 0.16)) for t in (2 * math.pi * i / sg for i in range(sg))],
-               0.005, m["galv"], segs=6, closed=True)
-        b.bolt((cx, cy, 0.295), (0, 0, 1), m["galv"], r=0.014, h=0.02)
-    # exhaust log on the right: three port flanges, the log, the outlet bending down through the floor
-    for y in (EY0 + 0.09, ym, EY1 - 0.09):  # painted with the engine, as they left the factory
-        b.box((0.135, y, 0.1), (0.03, 0.09, 0.07), eng)
-    b.tube([V((0.165, EY1 - 0.04, 0.1)), V((0.165, EY0 + 0.06, 0.1))], 0.032, eng, segs=S(12, q, 6))
+    """the factory engine (parts/engines/detroit_6071.py) in the bay, with the Runt's mounts, hoses and downpipe."""
+    m = k.m
+    detroit_6071.build(b, {key: m[key] for key in ("engine", "galv", "rubber", "chrome")}, q, Matrix.Translation((0, EY0, CZ)))
     pipe(b, k, q, [V((0.165, EY0 + 0.08, 0.1)), V((0.165, EY0 - 0.06, 0.1)), V((0.25, EY0 - 0.1, 0.0)),
-                   V((0.27, EY0 - 0.1, -0.38))], 0.03, mat="engine", segs=12)
-    # front: water pump and thermostat housing, pulleys, belt, four-blade fan, radiator hoses
-    yf = EY1 + 0.03
-    b.cyl((0, yf, 0.05), (0, yf + 0.05, 0.05), 0.05, eng, segs=sg)
-    b.box((0, EY1 - 0.01, 0.27), (0.07, 0.06, 0.05), eng)
-    dyn = (0.23, -0.06)
-    pulleys = [((0.0, CZ), 0.075), ((0.0, 0.05), 0.06), (dyn, 0.035)]
-    for (px, pz), r in pulleys:
-        b.cyl((px, yf + 0.04, pz), (px, yf + 0.075, pz), r, m["galv"], segs=sg)
-    if q >= 0.5:
-        ring = hull2([(round(px + (r + 0.004) * math.cos(t), 5), round(pz + (r + 0.004) * math.sin(t), 5))
-                      for (px, pz), r in pulleys for t in (2 * math.pi * i / 24 for i in range(24))])
-        b.tube([V((x, yf + 0.0575, z)) for x, z in ring], 0.007, m["rubber"], segs=6, closed=True)
-    b.cyl((0, yf + 0.075, 0.05), (0, yf + 0.12, 0.05), 0.03, eng, segs=S(10, q, 6))
-    fy, R = yf + 0.12, 0.21
-    for i in range(4):
-        t = math.pi / 4 + i * math.pi / 2
-        rd, tg = V((math.cos(t), 0, math.sin(t))), V((-math.sin(t), 0, math.cos(t)))
-        pitch = tg * math.cos(math.radians(25)) + V((0, 1, 0)) * math.sin(math.radians(25))
-        b.plate([(0.04, -0.025), (R, -0.042), (R + 0.006, 0.0), (R, 0.042), (0.04, 0.025)], V((0, fy, 0.05)), rd, pitch,
-                0.004, m["rubber"])
+                   V((0.27, EY0 - 0.1, -0.38))], 0.03, mat="engine", segs=12)  # downpipe off the log's rear end
+    yf = EY1 + 0.03  # radiator hoses to the core's back face
     b.tube([V((0, EY1 + 0.02, 0.29)), V((0, 2.0, 0.29)), V((-0.06, 2.195, 0.29))], 0.022, m["rubber"], segs=S(10, q, 6))
     b.tube(bend([V((0.07, yf + 0.03, 0.0)), V((0.2, 2.0, -0.1)), V((0.22, 2.195, -0.12))], 0.04, S(4, q, 2)), 0.022,
            m["rubber"], segs=S(10, q, 6))
-    # dynamo and its bracket on the right, starter on the left behind the blower, two fuel filters on the right
-    b.cyl((dyn[0], EY1 - 0.18, dyn[1]), (dyn[0], yf + 0.04, dyn[1]), 0.055, m["rubber"], segs=sg, r1=0.05)
-    b.box((0.17, EY1 - 0.1, dyn[1]), (0.07, 0.03, 0.03), eng)
-    b.cyl((-0.17, EY0 - 0.07, CZ + 0.02), (-0.17, EY0 + 0.12, CZ + 0.02), 0.045, m["rubber"], segs=sg)
-    b.cyl((-0.17, EY0 - 0.03, CZ + 0.075), (-0.17, EY0 + 0.08, CZ + 0.075), 0.022, m["rubber"], segs=S(10, q, 6))
-    for y in (ym + 0.06, ym + 0.15):
-        b.cyl((0.175, y, -0.13), (0.175, y, 0.0), 0.032, eng, segs=S(12, q, 6))
-        if q >= 0.5:
-            b.bolt((0.175, y, 0.0), (0, 0, 1), m["galv"], r=0.01, h=0.01)
-    b.box((0.135, ym + 0.105, -0.06), (0.02, 0.16, 0.05), eng)
-    # engine mounts down to the frame
-    for sx in (-1, 1):
+    for sx in (-1, 1):  # engine mounts down to the frame
         for y, x in ((EY1 - 0.03, 0.13), (EY0 + 0.03, 0.15)):
             b.box((sx * (x + 0.04), y, CZ + 0.04), (0.09, 0.05, 0.015), m["rust"])
 

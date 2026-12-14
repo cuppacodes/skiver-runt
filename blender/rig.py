@@ -19,7 +19,8 @@ from collections import Counter, defaultdict
 from mathutils import Matrix, Vector, kdtree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import geo, mods
+import mods  # puts parts/lib (geo) on sys.path
+import geo
 from bl_ext.user_default.sollumz.sollumz_properties import LODLevel
 
 argv = sys.argv[sys.argv.index("--") + 1:]
