@@ -606,7 +606,10 @@
           <modelName>runt_basket</modelName>
           <modShopLabel>RUNT_BASKET</modShopLabel>
           <linkedModels />
-          <turnOffBones />
+          <turnOffBones>
+            <Item>misc_l</Item>
+            <Item>misc_m</Item>
+          </turnOffBones>
           <type>VMT_ROOF</type>
           <bone>chassis</bone>
           <collisionBone>chassis</collisionBone>
@@ -621,7 +624,10 @@
           <modelName>runt_basketspare</modelName>
           <modShopLabel>RUNT_BASKETSPARE</modShopLabel>
           <linkedModels />
-          <turnOffBones />
+          <turnOffBones>
+            <Item>misc_l</Item>
+            <Item>misc_m</Item>
+          </turnOffBones>
           <type>VMT_ROOF</type>
           <bone>chassis</bone>
           <collisionBone>chassis</collisionBone>
@@ -636,7 +642,10 @@
           <modelName>runt_searchlights</modelName>
           <modShopLabel>RUNT_SEARCHLIGHTS</modShopLabel>
           <linkedModels />
-          <turnOffBones />
+          <turnOffBones>
+            <Item>misc_l</Item>
+            <Item>misc_m</Item>
+          </turnOffBones>
           <type>VMT_ROOF</type>
           <bone>chassis</bone>
           <collisionBone>chassis</collisionBone>
@@ -909,7 +918,9 @@
           <modelName>runt_pushbar</modelName>
           <modShopLabel>RUNT_PUSHBAR</modShopLabel>
           <linkedModels />
-          <turnOffBones />
+          <turnOffBones>
+            <Item>misc_q</Item>
+          </turnOffBones>
           <type>VMT_BUMPER_F</type>
           <bone>chassis</bone>
           <collisionBone>chassis</collisionBone>
@@ -961,7 +972,9 @@
           <modelName>runt_cowcatcher</modelName>
           <modShopLabel>RUNT_COWCATCHER</modShopLabel>
           <linkedModels />
-          <turnOffBones />
+          <turnOffBones>
+            <Item>misc_q</Item>
+          </turnOffBones>
           <type>VMT_BUMPER_F</type>
           <bone>chassis</bone>
           <collisionBone>chassis</collisionBone>

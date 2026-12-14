@@ -48,11 +48,11 @@ Liveries:
 | Grille | Bent Grille |
 | Front Bar | Push Bar, Tank Bumper, Cow Catcher, Winch Bumper |
 | Front Fenders | Fenders Removed, Bobbed Fenders, Tube Fenders |
-| Hood | Blower, Box Scoop, Misfit Rusty Hood |
+| Hood | Blower, Box Scoop, Misfit Hood |
 | Engine | Dominator V8 Swap |
 | Engine Sides | Sides Removed, Mesh Sides, Patchwork Sides |
 | Stacks | Slash-Cut Stacks, Rain-Cap Stacks, Bull-Horn Stacks, Shotgun Twins, Wrapped + Heat Shield, Trumpet Stacks |
-| Sunshade | No Sunshade, Short Peak, Long Rusty Peak, Louvred Visor, Mesh Visor, Canvas Awning, Slit Armour, Peak + Spot Lamps |
+| Sunshade | No Sunshade, Short Peak, Long Peak, Louvred Visor, Mesh Visor, Canvas Awning, Slit Armour, Peak + Spot Lamps |
 | Roof | Roof Basket, Basket + Spare, Searchlight Bar |
 | Roof Horns | Horns Removed, Train Horns, Ship's Horn |
 | Cab Lights | Cab Lights Removed, Bullet Markers, Amber Beacon |

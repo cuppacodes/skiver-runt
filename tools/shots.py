@@ -11,7 +11,8 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
 OUT = os.path.join(ROOT, "docs", "img")
-PAINT = {"PREVIEW_PRIMARY": "0.10,0.004,0.009"}  # the factory burgundy
+PAINT = {"PREVIEW_PRIMARY": "0.10,0.004,0.009", "PREVIEW_SECONDARY": "0.10,0.004,0.009",  # the factory burgundy (both: carvariations 34, 34)
+         "PREVIEW_DASH": "0.012,0.012,0.012"}  # the dash colour left at the game's default, black
 WASTELAND = {**PAINT, "PREVIEW_LIVERY": "2", "PREVIEW_MODS": "goatskull,grillechains,bullhorns,longpeak,exocage,jerrycans,shovels,"
              "sliders,beltflaps,blower,windowbars,windowbars_r,tankbumper,bentgrille,shellworn,lampworn,bobbed,meshsides,scrapbed"}
 FRONT, REAR, SIDE = "-5.0,5.8,1.6@0,0.6,0.45", "-4.2,-4.4,2.2@0,-0.4,0.5", "-8.5,0.7,1.0@0,0.7,0.45"

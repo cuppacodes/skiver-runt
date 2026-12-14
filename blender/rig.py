@@ -157,10 +157,10 @@ def lamp_pod(b, c, normal, r, depth, mats, lens):
 def add_lamps_and_plates(mats):
     assert CHASSIS.matrix_world == CHASSIS.matrix_world.Identity(4), "chassis must sit at the origin"
     b = geo.Builder(CHASSIS.data, list(mats.values()))
-    rust, back = mats["rust"], Vector((0, -1, 0))
+    steel, back = mats["paint2"], Vector((0, -1, 0))
     # rear lamp bar: 12 mm flat bar bolted across the rear crossmember face (y -1.58, z 0.05..0.15)
     yb = -1.588
-    b.box((0, yb, 0.10), (1.04, 0.012, 0.05), rust)
+    b.box((0, yb, 0.10), (1.04, 0.012, 0.05), steel)
     for x in (-0.47, -0.2, 0.2, 0.47):  # bolt heads
         b.cyl((x, yb - 0.006, 0.10), (x, yb - 0.013, 0.10), 0.008, mats["galv"], segs=6)
     y = yb - 0.006
@@ -179,9 +179,9 @@ def add_lamps_and_plates(mats):
     pz, py = -0.032, yb - 0.012
     for x in (-0.12, 0.12):
         b.box((x, yb - 0.004, 0.052), (0.025, 0.004, 0.06), mats["galv"])
-    b.box((0, py + 0.002, pz), (0.33, 0.004, 0.172), rust)
+    b.box((0, py + 0.002, pz), (0.33, 0.004, 0.172), steel)
     plate(b, mats["plate"], Vector((0, py - 0.0015, pz)), back)
-    b.box((0, py - 0.012, 0.064), (0.09, 0.024, 0.014), rust, skip=("-z",))
+    b.box((0, py - 0.012, 0.064), (0.09, 0.024, 0.014), steel, skip=("-z",))
     b.quad([(-0.04, py - 0.002, 0.057), (0.04, py - 0.002, 0.057), (0.04, py - 0.022, 0.057), (-0.04, py - 0.022, 0.057)],
            [cell("clear")(-0.6, -0.3), cell("clear")(0.6, -0.3), cell("clear")(0.6, 0.3), cell("clear")(-0.6, 0.3)],
            mats["lens"], LIGHT["taillight_l"])
@@ -190,8 +190,8 @@ def add_lamps_and_plates(mats):
     # front: off-centre plate on two stand-offs, amber indicator pods at the bumper ends (face y ~2.63)
     fwd, yf = Vector((0, 1, 0)), 2.638
     for x in (0.05, 0.29):
-        b.box((x, yf - 0.02, -0.10), (0.03, 0.04, 0.03), rust)
-    b.box((0.17, yf + 0.002, -0.10), (0.33, 0.004, 0.172), rust)
+        b.box((x, yf - 0.02, -0.10), (0.03, 0.04, 0.03), steel)
+    b.box((0.17, yf + 0.002, -0.10), (0.33, 0.004, 0.172), steel)
     plate(b, mats["plate"], Vector((0.17, yf + 0.0055, -0.10)), fwd)
     for s, sx in (("l", -1), ("r", 1)):
         c = Vector((0.405 * sx, yf - 0.005, -0.10))
@@ -233,6 +233,25 @@ def add_bones(bones, template="headlight_l"):
     log("bones:", ", ".join(f"{k}({ARM.data.bones[k].bone_properties.calc_tag()})" for k in bones))
 
 
+
+def drop_dead_extras():
+    """the base model's extra_N bones carry nothing, so the shop listed extras that do nothing: remove them."""
+    used = {vg.name for o in bpy.data.objects if o.type == "MESH" for vg in o.vertex_groups}
+    used |= {o.parent_bone for o in bpy.data.objects if o.parent_bone}
+    bpy.context.view_layer.objects.active = ARM
+    ARM.hide_set(False)
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = ARM.data.edit_bones
+    dead = [b for b in eb if b.name.startswith("extra_") and b.name not in used]
+    names = [b.name for b in dead]
+    for b in dead:
+        for c in b.children:
+            c.parent = eb["chassis"]
+        eb.remove(b)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    log("dead extras dropped:", ", ".join(names) or "none")
+
+
 # ------------------------------------------------------------------ 5. stock pieces -> own models / bones
 # (model, bone, materials, boxes): an island goes to the model when its main material is listed and its bbox lies in
 # one of the boxes (x0, x1, y0, y1, z0, z1); no boxes = anywhere. Found with probe_parts.py / probe_region.py and
@@ -261,7 +280,7 @@ STOCK = [
                       "vehicle_generic_smallspecmap [PRIMARY]", "vehicle_generic_detail2.003", "smod_racedetail_d",
                       "vehicle_generic_doorshut [PRIMARY].001", "dominator_badges", "vehicle_generic_worn_chrome_diff.006",
                       "vehicle_generic_detail2.006"}, [(-0.5, 0.5, 1.15, 2.17, -0.5, 0.47)]),
-    # the original grille bars, bent and gappy: ship only as the Bent Grille mod (stays rusty)
+    # the original grille bars, bent and gappy: ship only as the Bent Grille mod (in chrome)
     ("bentgrille", "misc_r", {"rattruck_hd_interior", "rattruck_hd_interior.001"}, [(-0.36, 0.36, 2.2, 2.38, -0.40, 0.44)]),
     # the radiator shell, a patchwork of overlapping repair sheets: mods.py draws a smooth factory one from it; it ships
     # only with the Bent Grille mod (linked model)
@@ -540,7 +559,7 @@ def build_lods():
 
 # the user's body budgets (tris, wheels apart: they are their own drawable). Rockstar's own sit lower: speedo
 # 14.0k / 4.8k / 1.8k / 0.4k, phantom 13.1k / 6.4k / 1.6k / 0.7k.
-BUDGET = {LODLevel.HIGH: 30000, LODLevel.MEDIUM: 20000, LODLevel.LOW: 8000, LODLevel.VERYLOW: 3900}
+BUDGET = {LODLevel.HIGH: 33000, LODLevel.MEDIUM: 22000, LODLevel.LOW: 8800, LODLevel.VERYLOW: 4290}
 GONE_FAR = {"engine"}  # under the closed hood: no VERYLOW (vanilla drops engine detail sooner still)
 
 
@@ -566,29 +585,46 @@ def fit_budget():
         assert total <= cap, f"{lvl.name} still {total} tris"
 
 
-def factory_finish(misfit, olive, black):
-    """factory-new paint and chrome. The body paint (vehicle_paint6_enveff) loses its worn base and patchy spec, and
-    its rust layer (DiffuseSampler2) becomes livery 1, runt_sign_1, which is empty: the wear comes back as liveries
-    (gentex.livery_set). Worn chrome turns clean, except the Mad Max chains (.005) and cab guard (.004). The Misfit
-    Hood keeps a chipped olive finish of its own: a hood off another wreck."""
+def factory_finish(misfit, paint2, black):
+    """factory-new paint and chrome: no baked wear anywhere, it comes only from the liveries (gentex.livery_set). The
+    body paint (vehicle_paint6_enveff) loses its worn base and patchy spec, and its rust layer (DiffuseSampler2) becomes
+    livery 1, runt_sign_1, which is empty. The other worn paints (dash, cans, tank, shovels) lose their grimy base, all
+    worn chrome turns clean, and the rusty Rat-Truck atlas goes: chrome outside (outside_to), painted in the bay, black
+    underneath and, what is left, painted inside the cab (the Bent Grille's bars all chrome); the worn vinyl dash takes
+    the dash colour. The Misfit Hood is a hood
+    off another truck: the second paint colour."""
     for i, mt in enumerate(misfit.materials):
         if mt and mt.name == "vehicle_generic_worn_diff [PRIMARY].004":
-            misfit.materials[i] = olive
+            misfit.materials[i] = paint2
     swaps = {"DiffuseSampler": "runt_paint", "SpecSampler": "vehicle_generic_smallspecmap", "DiffuseSampler2": "runt_sign_1"}
-    for n in (3, 4, 5):
-        m = bpy.data.materials[f"vehicle_generic_worn_diff [PRIMARY].00{n}"]
-        for nd in m.node_tree.nodes:
-            if nd.type == "TEX_IMAGE" and nd.name in swaps:
+    worn = [f"vehicle_generic_worn_diff [PRIMARY].00{n}" for n in (2, 3, 4, 5)] + \
+           ["vehicle_generic_worn_diff [DASHBOARD]", "vehicle_generic_worn_diff [DASHBOARD].002", "pboat_worn_d [PRIMARY].001"]
+    for name in worn:
+        m = bpy.data.materials[name]
+        for nd in m.node_tree.nodes:  # only the body paints' layer 2 is livery-mapped (UV1): the others keep theirs
+            if nd.type == "TEX_IMAGE" and nd.name in swaps and (nd.name != "DiffuseSampler2" or "[PRIMARY].00" in name):
                 nd.image = load_img(swaps[nd.name])
-    for n in (3, 6, 7):
+    for n in (3, 4, 5, 6, 7):
         m = bpy.data.materials[f"vehicle_generic_worn_chrome_diff.00{n}"]
         for nd in m.node_tree.nodes:
             if nd.type == "TEX_IMAGE" and nd.name in ("DiffuseSampler", "BumpSampler", "SpecSampler"):
                 nd.image = load_img({"DiffuseSampler": "chrome", "BumpSampler": "chrome_n", "SpecSampler": "chrome_spec"}[nd.name])
-    n, nb, nu = outside_to(("rattruck_hd_interior", "rattruck_hd_interior.001"), bpy.data.materials["vehicle_generic_worn_chrome_diff.003"],
-                           bpy.data.materials["vehicle_generic_doorshut [PRIMARY].002"], black)
-    log(f"factory finish: clean paint (livery 1), clean chrome, olive misfit hood, {n} rusty outside faces chromed, "
-        f"{nb} in the engine bay / wheel wells painted, {nu} underneath black")
+    rusty = ("rattruck_hd_interior", "rattruck_hd_interior.001")
+    chrome, shut = bpy.data.materials["vehicle_generic_worn_chrome_diff.003"], bpy.data.materials["vehicle_generic_doorshut [PRIMARY].002"]
+    n, nb, nu = outside_to(rusty, chrome, shut, black)
+    dash = bpy.data.materials["vehicle_generic_worn_diff [DASHBOARD].002"]
+    ni = 0
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and getattr(o, "sollum_type", "") == "sollumz_drawable_model"]:
+        for i, mt in enumerate(o.data.materials):
+            if mt and mt.name in rusty:
+                o.data.materials[i] = chrome if o.name == "bentgrille" else shut
+            elif mt and mt.name == "bobcat_worn_ng_dash.001":  # torn, worn vinyl: a painted steel dash in the dash colour
+                o.data.materials[i] = dash
+            else:
+                continue
+            ni += 1
+    log(f"factory finish: clean paints (livery 1), clean chrome, misfit hood in paint 2; rusty atlas: {n} outside faces "
+        f"chromed, {nb} in the engine bay / wheel wells painted, {nu} underneath black, {ni} slots of the rest (cab inside, bent grille, worn dash) cleaned")
 
 
 # the engine bay (firewall face to radiator shell, under the hood) and the front wheel wells: sheet steel, painted
@@ -617,7 +653,7 @@ def outside_to(names, new_mat, bay_mat, under_mat):
         return all(t.ray_cast(c + d * 0.003, d, 3.0)[0] is None for t in trees)
     done = bay = under = 0
     for o in objs:
-        if o.name == "bentgrille":  # the Mad Max grille keeps its rust
+        if o.name == "bentgrille":  # all chrome: factory_finish
             continue
         me, mw = o.data, o.matrix_world
         idx = {i for i, m in enumerate(me.materials) if m and m.name in names}
@@ -654,7 +690,9 @@ relink_images()
 log("chassis custom normals:", CHASSIS.data.has_custom_normals)
 mats = {
     "lens": material("runt_lens", "vehicle_generic_detail2.005", {"DiffuseSampler": "runt_lamps"}),
-    "rust": mesh_mat("runt_rust"),
+    # the second paint colour (bars, racks, brackets, decks): clean like the body, worn only by the liveries
+    "paint2": material("runt_paint2", "vehicle_generic_worn_diff [PRIMARY].003", {"DiffuseSampler": "runt_paint",
+                       "SpecSampler": "vehicle_generic_smallspecmap", "DiffuseSampler2": "runt_sign_1"}, paint="SECONDARY"),
     "galv": mesh_mat("runt_galv"),
     "rubber": mesh_mat("runt_rubber"),
     "plate": plate_material(),
@@ -676,7 +714,7 @@ mats.update(mesh=cutout_material("runt_mesh"), paint=bpy.data.materials["vehicle
             shut=bpy.data.materials["vehicle_generic_doorshut [PRIMARY].002"],
             badges=material("runt_badges", "ambulance_badges",
                             {"DiffuseSampler": "runt_badges", "BumpSampler": "runt_badges_n", "SpecSampler": "runt_badges"}))
-factory_finish(misfit.data, mats["olive"], mats["rubber"])
+factory_finish(misfit.data, mats["paint2"], mats["rubber"])
 kit = mods.Kit(mats, {**{name: bpy.data.objects[name] for name in [e[0] for e in STOCK] + list(NEW_STOCK)},
                       "bonnet": bpy.data.objects["bonnet.002"], "bonnet_misfit": misfit, "steeringwheel": wheel,
                       "steeringwheel_chain": chain})
@@ -687,6 +725,7 @@ mods.build_mods(kit, log)
 for name in ("skull", "chains", "tank", "bentgrille", "shellworn", "cage", "cans", "tools", "v8", "bobble", "hinge", "lampworn"):  # Mad Max parts: only their mods ship (they read these as base meshes)
     bpy.data.objects.remove(bpy.data.objects[name])
     log(f"stock {name} dropped: mod only")
+drop_dead_extras()
 fit_budget()
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
 log("saved", OUT)

@@ -2,9 +2,10 @@
 AddTextEntry('RUNT', 'Runt')
 AddTextEntry('SKIVER', 'Skiver')
 
--- A bed fills the space behind the cab, so it can't go on with a cab guard, jerry cans or tools (RUNT_CLASH: their mods
--- hide the same stock bones). Whatever was fitted last stays; the other slot goes back to stock, which the bed's
--- turnOffBones hide. The driver's game does it (it syncs the vehicle's mods).
+-- A bed fills the space behind the cab, so it can't go on with a cab guard, jerry cans or tools; a roof rack sits low
+-- where the roof horns and cab lights are (RUNT_CLASH: their mods hide the same stock bones). Whatever was fitted last
+-- stays; the other slot goes back to stock, which the new mod's turnOffBones hide. The driver's game does it (it syncs
+-- the vehicle's mods).
 -- shortcut: mods fitted while nobody drives (both at once) stay until one is refitted; resolve on entry if that happens.
 -- Every Rear Deck mod (VMT_CHASSIS3) takes the fifth wheel off, so with one fitted a trailer that couples is let go.
 local REAR_DECK = 43
@@ -58,7 +59,7 @@ AddTextEntry('RUNT_WRAPPED', 'Wrapped + Heat Shield')
 AddTextEntry('RUNT_TRUMPET', 'Trumpet Stacks')
 AddTextEntry('RUNT_NOVISOR', 'No Sunshade')
 AddTextEntry('RUNT_SHORTPEAK', 'Short Peak')
-AddTextEntry('RUNT_LONGPEAK', 'Long Rusty Peak')
+AddTextEntry('RUNT_LONGPEAK', 'Long Peak')
 AddTextEntry('RUNT_LOUVRED', 'Louvred Visor')
 AddTextEntry('RUNT_MESHVISOR', 'Mesh Visor')
 AddTextEntry('RUNT_AWNING', 'Canvas Awning')
@@ -101,7 +102,7 @@ AddTextEntry('RUNT_BENTGRILLE', 'Bent Grille')
 AddTextEntry('RUNT_TANKBUMPER', 'Tank Bumper')
 AddTextEntry('RUNT_COWCATCHER', 'Cow Catcher')
 AddTextEntry('RUNT_WINCHBUMPER', 'Winch Bumper')
-AddTextEntry('RUNT_MISFIT', 'Misfit Rusty Hood')
+AddTextEntry('RUNT_MISFIT', 'Misfit Hood')
 AddTextEntry('RUNT_NOFENDERS', 'Fenders Removed')
 AddTextEntry('RUNT_BOBBED', 'Bobbed Fenders')
 AddTextEntry('RUNT_TUBEFENDERS', 'Tube Fenders')
@@ -151,8 +152,11 @@ AddTextEntry('RUNT_LIV3', 'Weathered')
 -- [mod type] = { [mod index] = { [mod type it clears] = { mod indices } } }
 RUNT_CLASH = {
     [5] = { [0] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [1] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [2] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [3] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } } },
+    [8] = { [0] = { [10] = { 0, 1, 2 } }, [1] = { [10] = { 0, 1, 2 } }, [2] = { [10] = { 0, 1, 2 } } },
+    [10] = { [0] = { [8] = { 0, 1, 2 }, [44] = { 0, 1, 2 } }, [1] = { [8] = { 0, 1, 2 }, [44] = { 0, 1, 2 } }, [2] = { [8] = { 0, 1, 2 }, [44] = { 0, 1, 2 } } },
     [37] = { [0] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [1] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [2] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [3] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [4] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } } },
     [42] = { [0] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [1] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [2] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } }, [3] = { [43] = { 2, 3, 4, 5, 6, 7, 8, 9 } } },
     [43] = { [2] = { [5] = { 0, 1, 2, 3 }, [37] = { 0, 1, 2, 3, 4 }, [42] = { 0, 1, 2, 3 } }, [3] = { [5] = { 0, 1, 2, 3 }, [37] = { 0, 1, 2, 3, 4 }, [42] = { 0, 1, 2, 3 } }, [4] = { [5] = { 0, 1, 2, 3 }, [37] = { 0, 1, 2, 3, 4 }, [42] = { 0, 1, 2, 3 } }, [5] = { [5] = { 0, 1, 2, 3 }, [37] = { 0, 1, 2, 3, 4 }, [42] = { 0, 1, 2, 3 } }, [6] = { [5] = { 0, 1, 2, 3 }, [37] = { 0, 1, 2, 3, 4 }, [42] = { 0, 1, 2, 3 } }, [7] = { [5] = { 0, 1, 2, 3 }, [37] = { 0, 1, 2, 3, 4 }, [42] = { 0, 1, 2, 3 } }, [8] = { [5] = { 0, 1, 2, 3 }, [37] = { 0, 1, 2, 3, 4 }, [42] = { 0, 1, 2, 3 } }, [9] = { [5] = { 0, 1, 2, 3 }, [37] = { 0, 1, 2, 3, 4 }, [42] = { 0, 1, 2, 3 } } },
+    [44] = { [0] = { [10] = { 0, 1, 2 } }, [1] = { [10] = { 0, 1, 2 } }, [2] = { [10] = { 0, 1, 2 } } },
 }
 -- end mod kit labels

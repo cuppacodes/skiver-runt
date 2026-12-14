@@ -6,7 +6,7 @@ env: PREVIEW_LOD=MEDIUM|LOW|VERYLOW shows that LOD (parts without one hidden); P
 name prefix; PREVIEW_MODS=all|id,id shows mod parts (objects named mod_<id>, hidden otherwise); PREVIEW_RES=w,h.
 Only the left wheels are modelled (the game mirrors them): look from -x to see the tyres.
 PREVIEW_CLAY=1 draws everything in one grey clay (shapes, not textures). PREVIEW_PRIMARY=r,g,b (linear) tints the body
-paint; PREVIEW_LIVERY=N shows livery N.
+paint, PREVIEW_SECONDARY the second paint, PREVIEW_DASH the dash; PREVIEW_LIVERY=N shows livery N.
 PREVIEW_PAINT=3,17,22 (chassis material indices) paints those materials flat red/green/blue/yellow/magenta/cyan/
 orange/white in that order and everything else grey, to tell which material is which piece.
 PREVIEW_ZEBRA=1 makes the body paint a mirror under a striped sky: kinks and dents break the stripes (surface flow).
@@ -66,10 +66,12 @@ for o in bpy.data.objects:
                 o.data.materials[i] = rubber
             if m and m.name.startswith("script_rt_"):  # live gauges: the game draws these render targets
                 o.data.materials[i] = dials
-if os.environ.get("PREVIEW_PRIMARY"):  # tint the body paint's base (the game's paint colour), linear r,g,b
-    col = (*map(float, os.environ["PREVIEW_PRIMARY"].split(",")), 1.0)
+for env, tag in (("PREVIEW_PRIMARY", "[PRIMARY]"), ("PREVIEW_SECONDARY", "[SECONDARY]"), ("PREVIEW_DASH", "[DASHBOARD]")):
+    if not os.environ.get(env):  # tint a paint's base with the game's colour for that layer, linear r,g,b
+        continue
+    col = (*map(float, os.environ[env].split(",")), 1.0)
     for m in bpy.data.materials:
-        if "[PRIMARY]" in m.name and m.node_tree and "DiffuseSampler" in m.node_tree.nodes:
+        if tag in m.name and m.node_tree and "DiffuseSampler" in m.node_tree.nodes:
             nt = m.node_tree
             src = nt.nodes["DiffuseSampler"].outputs["Color"]
             mix = nt.nodes.new("ShaderNodeMix")

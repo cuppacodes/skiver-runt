@@ -94,7 +94,7 @@ class Kit:
 
 
 # ---------------------------------------------------------------------------------------------- shared hardware
-def lamp(b, k, q, c, n, r, depth, colour, light, housing="rust", bezel="galv"):
+def lamp(b, k, q, c, n, r, depth, colour, light, housing="paint2", bezel="galv"):
     """round lamp: housing can, bezel ring, domed lens (glows with `light`)."""
     c, n = V(c), V(n).normalized()
     sg = S(16, q, 6)
@@ -103,7 +103,7 @@ def lamp(b, k, q, c, n, r, depth, colour, light, housing="rust", bezel="galv"):
     b.lens(c + n * 0.0016, n, r * 0.84, k.m["lens"], cell(colour), light, dome=r * 0.12, segs=sg)
 
 
-def stalk_lamp(b, k, q, base, c, n, r, depth, colour, light, housing="rust"):
+def stalk_lamp(b, k, q, base, c, n, r, depth, colour, light, housing="paint2"):
     lamp(b, k, q, c, n, r, depth, colour, light, housing)
     b.cyl(V(base), V(c) - V(n).normalized() * depth * 0.5, 0.009, k.m["galv"], segs=S(6, q, 4))
 
@@ -116,11 +116,11 @@ def bolts(b, k, q, pts, n, mat="galv", r=0.008):
 
 def foot_plate(b, k, q, x, y, z, w=0.10, d=0.12):
     """welded foot / tab plate lying on z with four bolts."""
-    b.box((x, y, z + 0.005), (w, d, 0.01), k.m["rust"])
+    b.box((x, y, z + 0.005), (w, d, 0.01), k.m["paint2"])
     bolts(b, k, q, [V((x + sx * w * 0.33, y + sy * d * 0.33, z + 0.01)) for sx in (-1, 1) for sy in (-1, 1)], (0, 0, 1))
 
 
-def pipe(b, k, q, pts, r, mat="rust", cut=0.0, segs=14, bend_r=0.09, inner=0.12, soot="rubber"):
+def pipe(b, k, q, pts, r, mat="paint2", cut=0.0, segs=14, bend_r=0.09, inner=0.12, soot="rubber"):
     """exhaust pipe through `pts` (corners bent), open at the end: inner sleeve, sooty bottom, rim.
     cut: slash-cut angle in degrees, the long side forward (+y)."""
     pts = bend(pts, bend_r, S(6, q, 2))
@@ -166,9 +166,9 @@ def nearest(rows, x):
 def peak(b, k, q, depth, top="paint", lip=0.03, stays=True, droop=12):
     m = k.m
     rows = visor_rows(k, q, depth, droop)
-    b.sheet(rows, (0, 0, -0.005), m[top], m["rust"], m["rust"], smooth=True)
+    b.sheet(rows, (0, 0, -0.005), m[top], m["paint2"], m["paint2"], smooth=True)
     if lip:
-        b.sheet([[r[2], r[2] + V((0, 0.004, -lip))] for r in rows], (0, -0.005, 0), m[top], m["rust"], m["rust"], smooth=True)
+        b.sheet([[r[2], r[2] + V((0, 0.004, -lip))] for r in rows], (0, -0.005, 0), m[top], m["paint2"], m["paint2"], smooth=True)
     bolts(b, k, q, [r[0].lerp(r[1], 0.5) + V((0, 0, 0.0)) for r in rows[1:-1:2]], (0, 0, 1))
     if stays:
         for x in (-0.62, 0.0, 0.62):
@@ -176,8 +176,8 @@ def peak(b, k, q, depth, top="paint", lip=0.03, stays=True, droop=12):
             ye = r[1].y
             p0 = V((r[0].x, ye - 0.22, k.down(r[0].x, ye - 0.22) + 0.003))
             p1 = r[1].lerp(r[2], 0.7) + V((0, 0, 0.003))
-            b.bar(p0, p1, 0.03, 0.005, m["rust"])
-            b.box(p0 + V((0, 0, -0.001)), (0.05, 0.05, 0.004), m["rust"])
+            b.bar(p0, p1, 0.03, 0.005, m["paint2"])
+            b.box(p0 + V((0, 0, -0.001)), (0.05, 0.05, 0.004), m["paint2"])
             bolts(b, k, q, [p0 + V((0, 0, 0.003)), p1 + V((0, 0, 0.003))], (0, 0, 1))
     return rows
 
@@ -191,7 +191,7 @@ def sunshade(depth, top="paint", lamps=False):
                 base = row[1].lerp(row[2], 0.5) + V((0, 0, 0.004))
                 base.x = x
                 stalk_lamp(b, k, q, base, base + V((0, 0.0, r + 0.03)), (0, 1, -0.08), r, 0.07, col,
-                           HEAD_L if x < 0 else HEAD_R, housing="rubber" if r < 0.05 else "rust")
+                           HEAD_L if x < 0 else HEAD_R, housing="rubber" if r < 0.05 else "paint2")
     return part
 
 
@@ -206,18 +206,18 @@ def visor_none(b, k, q):
     for x in (-0.62, 0.0, 0.62):
         r = nearest(rows, x)
         p = V((r[0].x, r[1].y - 0.22, k.down(r[0].x, r[1].y - 0.22) + 0.002))
-        b.box(p, (0.05, 0.05, 0.004), k.m["rust"])
+        b.box(p, (0.05, 0.05, 0.004), k.m["paint2"])
     bolts(b, k, max(q, 0.5), [r[0].lerp(r[1], 0.5) for r in rows[1:-1:2]], (0, 0, 1))
 
 
 def louvred(b, k, q):
     m = k.m
     rows = visor_rows(k, q, 0.26, droop=6)
-    b.sheet([[r[0], r[1]] for r in rows], (0, 0, -0.005), m["rust"])
+    b.sheet([[r[0], r[1]] for r in rows], (0, 0, -0.005), m["paint2"])
     for r in (rows[0], rows[-1]):
-        b.bar(r[1] + V((0, 0, -0.012)), r[2] + V((0, 0, -0.012)), 0.035, 0.006, m["rust"], up=(1, 0, 0))
+        b.bar(r[1] + V((0, 0, -0.012)), r[2] + V((0, 0, -0.012)), 0.035, 0.006, m["paint2"], up=(1, 0, 0))
     for a, c in zip(rows, rows[1:]):
-        b.bar(a[2] + V((0, 0.003, -0.012)), c[2] + V((0, 0.003, -0.012)), 0.035, 0.006, m["rust"], up=(0, 1, 0))
+        b.bar(a[2] + V((0, 0.003, -0.012)), c[2] + V((0, 0.003, -0.012)), 0.035, 0.006, m["paint2"], up=(0, 1, 0))
     n = S(7, q, 3)
     tilt = V((0, math.cos(math.radians(35)), -math.sin(math.radians(35))))
     for j in range(n):
@@ -230,15 +230,15 @@ def louvred(b, k, q):
 def mesh_visor(b, k, q):
     m = k.m
     rows = visor_rows(k, q, 0.27, droop=10)
-    b.sheet([[r[0], r[1]] for r in rows], (0, 0, -0.005), m["rust"])
+    b.sheet([[r[0], r[1]] for r in rows], (0, 0, -0.005), m["paint2"])
     b.sheet([[r[1], r[2]] for r in rows], (0, 0, -0.002), m["mesh"], m["mesh"], edges=False)
     for r in (rows[0], rows[-1]):
-        b.bar(r[1] + V((0, 0, 0.004)), r[2] + V((0, 0, 0.004)), 0.03, 0.006, m["rust"], up=(1, 0, 0))
+        b.bar(r[1] + V((0, 0, 0.004)), r[2] + V((0, 0, 0.004)), 0.03, 0.006, m["paint2"], up=(1, 0, 0))
     for a, c in zip(rows, rows[1:]):
-        b.bar(a[2] + V((0, 0.003, -0.004)), c[2] + V((0, 0.003, -0.004)), 0.03, 0.006, m["rust"], up=(0, 1, 0))
+        b.bar(a[2] + V((0, 0.003, -0.004)), c[2] + V((0, 0.003, -0.004)), 0.03, 0.006, m["paint2"], up=(0, 1, 0))
     for x in (-0.36, 0.0, 0.36):
         r = nearest(rows, x)
-        b.bar(r[1] + V((0, 0, 0.004)), r[2] + V((0, 0, 0.004)), 0.02, 0.005, m["rust"])
+        b.bar(r[1] + V((0, 0, 0.004)), r[2] + V((0, 0, 0.004)), 0.02, 0.005, m["paint2"])
     bolts(b, k, q, [r[0].lerp(r[1], 0.5) for r in rows[1:-1:2]], (0, 0, 1))
 
 
@@ -267,7 +267,7 @@ def canvas_awning(b, k, q):
 def armour_visor(b, k, q):
     """short peak with a hanging plate over the top of the windscreen: three bands, two view slits."""
     m = k.m
-    rows = peak(b, k, q, 0.16, top="rust", lip=0.0, stays=True, droop=8)
+    rows = peak(b, k, q, 0.16, top="paint2", lip=0.0, stays=True, droop=8)
     for zlo, zhi in ((0.79, 0.855), (0.885, 0.945), (0.975, None)):
         grid = []
         for r in rows:
@@ -275,13 +275,13 @@ def armour_visor(b, k, q):
             hi = zt if zhi is None else zhi
             pt = lambda z, r=r, zt=zt: V((r[2].x, r[2].y + 0.004 + (zt - z) * 0.35, z))
             grid.append([pt(hi), pt(zlo)])
-        b.sheet(grid, (0, -0.006, 0), m["rust"], m["rust"], m["rust"])
+        b.sheet(grid, (0, -0.006, 0), m["paint2"], m["paint2"], m["paint2"])
     for x in (-0.5, 0.0, 0.5):
         r = nearest(rows, x)
         zt = r[2].z - 0.004
         p0 = V((r[2].x, r[2].y + 0.012, zt))
         p1 = V((r[2].x, r[2].y + 0.012 + (zt - 0.79) * 0.35, 0.79))
-        b.bar(p0, p1, 0.04, 0.006, m["rust"], up=(0, 1, -0.35))
+        b.bar(p0, p1, 0.04, 0.006, m["paint2"], up=(0, 1, -0.35))
         bolts(b, k, q, [p0.lerp(p1, f) + V((0, 0.004, 0)) for f in (0.1, 0.45, 0.85)], (0, 1, 0.3))
 
 
@@ -321,11 +321,11 @@ def stacks_raincap(b, k, q):
         hinge = V((sx * STX, STY - r - 0.006, top + 0.008))
         v = V((0, math.cos(a), math.sin(a)))
         rr = r + 0.012
-        b.plate(circle(rr, S(16, q, 8)), hinge + v * rr, V((1, 0, 0)), v, 0.004, m["rust"])
+        b.plate(circle(rr, S(16, q, 8)), hinge + v * rr, V((1, 0, 0)), v, 0.004, m["paint2"])
         b.cyl(hinge - V((0.028, 0, 0)), hinge + V((0.028, 0, 0)), 0.006, m["galv"], segs=S(8, q, 5))
-        b.box(hinge - v * 0.022 + V((0, 0, 0.004)), (0.045, 0.03, 0.014), m["rust"], rot=Matrix.Rotation(a, 4, "X"))
+        b.box(hinge - v * 0.022 + V((0, 0, 0.004)), (0.045, 0.03, 0.014), m["paint2"], rot=Matrix.Rotation(a, 4, "X"))
         for dx in (-0.02, 0.02):
-            b.box(hinge + V((dx, 0.004, -0.02)), (0.005, 0.012, 0.035), m["rust"])
+            b.box(hinge + V((dx, 0.004, -0.02)), (0.005, 0.012, 0.035), m["paint2"])
 
 
 def stacks_horns(b, k, q):
@@ -340,8 +340,8 @@ def stacks_horns(b, k, q):
 def stacks_shotgun(b, k, q):
     m = k.m
     for sx in (-1, 1):
-        b.tube(bend(stack_base(sx) + [V((sx * STX, STY, 0.2))], 0.09, S(6, q, 2)), 0.05, m["rust"], segs=S(14, q, 6))
-        b.cyl((sx * STX, STY, 0.17), (sx * STX, STY, 0.27), 0.052, m["rust"], segs=S(14, q, 6), r1=0.075)
+        b.tube(bend(stack_base(sx) + [V((sx * STX, STY, 0.2))], 0.09, S(6, q, 2)), 0.05, m["paint2"], segs=S(14, q, 6))
+        b.cyl((sx * STX, STY, 0.17), (sx * STX, STY, 0.27), 0.052, m["paint2"], segs=S(14, q, 6), r1=0.075)
         for x, top, y_end in ((0.885, 1.47, STY - 0.01), (0.975, 1.53, STY - 0.04)):
             pipe(b, k, q, [V((sx * (STX + (x - STX) * 0.4), STY, 0.25)), V((sx * x, STY, 0.42)), V((sx * x, y_end, top))], 0.031,
                  cut=40, segs=12, bend_r=0.08)
@@ -374,17 +374,17 @@ def stacks_trumpet(b, k, q):
     m = k.m
     for sx in (-1, 1):
         x, y = sx * STX, STY - 0.01
-        b.tube(bend(stack_base(sx) + [V((x, STY, 1.25))], 0.09, S(6, q, 2)), 0.045, m["rust"], segs=S(14, q, 6))
+        b.tube(bend(stack_base(sx) + [V((x, STY, 1.25))], 0.09, S(6, q, 2)), 0.045, m["paint2"], segs=S(14, q, 6))
         n = S(8, q, 4)
         prof = lambda t: 0.044 + 0.072 * t ** 2.2
         pts = [V((x, y, 1.22 + 0.28 * i / n)) for i in range(n + 1)]
-        outer = b.tube(pts, lambda t: prof(t), m["rust"], segs=S(16, q, 8), caps=False)
+        outer = b.tube(pts, lambda t: prof(t), m["paint2"], segs=S(16, q, 8), caps=False)
         inn = b.tube(pts[n // 3:], lambda t: prof(1 / 3 + t * 2 / 3) - 0.004, m["rubber"], segs=S(16, q, 8), caps=False, flip=True)
         b.lens(pts[n // 3], (0, 0, 1), prof(1 / 3) - 0.004, m["rubber"], lambda u, v: (u * 0.05, v * 0.05), 255, segs=S(16, q, 8))
-        b.bridge(outer[-1], inn[-1], m["rust"], (0, 0, 1))
+        b.bridge(outer[-1], inn[-1], m["paint2"], (0, 0, 1))
         if q >= 0.5:
             ring = [V((x, y, 1.50)) + V((math.cos(2 * math.pi * i / 24), math.sin(2 * math.pi * i / 24), 0)) * (prof(1) + 0.004) for i in range(24)]
-            b.tube(ring, 0.006, m["rust"], segs=6, closed=True)
+            b.tube(ring, 0.006, m["paint2"], segs=6, closed=True)
         stack_clamps(b, k, q, sx, (0.55, 1.05), 0.045)
 
 
@@ -406,15 +406,15 @@ def stays(b, k, q, x=0.52, r=0.022):
     zr, zf, top, foot = cage_geom(k)
     for sx in (-1, 1):
         b.tube(bend([V((sx * x, -0.02, zr + 0.025)), V((sx * x, top.y, top.z)), V((sx * x, foot.y, foot.z))], 0.09, S(6, q, 2)),
-               r, m["rust"], segs=S(12, q, 6))
+               r, m["paint2"], segs=S(12, q, 6))
         foot_plate(b, k, q, sx * x, foot.y, zf)
-        b.box((sx * x, -0.02, zr + 0.002), (0.06, 0.08, 0.004), m["rust"])
+        b.box((sx * x, -0.02, zr + 0.002), (0.06, 0.08, 0.004), m["paint2"])
         bolts(b, k, q, [V((sx * x, -0.02 + dy, zr + 0.004)) for dy in (-0.028, 0.028)], (0, 0, 1))
 
 
 def gusset(b, k, q, j, u, v, s=0.07):
     if q >= 0.5:
-        b.plate([(0, 0), (s, 0), (0, s)], j, u, v, 0.005, k.m["rust"])
+        b.plate([(0, 0), (s, 0), (0, s)], j, u, v, 0.005, k.m["paint2"])
 
 
 def cage_stock(b, k, q):
@@ -426,7 +426,7 @@ def cage_stock(b, k, q):
     down = (foot - top).normalized()
     for z, dv in ((0.98, down), (0.52, -down)):
         y = plane_y(k, z)
-        b.tube([V((-0.52, y, z)), V((0.52, y, z))], 0.019, m["rust"], segs=S(12, q, 6))
+        b.tube([V((-0.52, y, z)), V((0.52, y, z))], 0.019, m["paint2"], segs=S(12, q, 6))
         for sx in (-1, 1):
             gusset(b, k, q, V((sx * 0.5, y, z)), V((-sx, 0, 0)), dv)
 
@@ -436,13 +436,13 @@ def cage_lighthoop(b, k, q):
     cage_stock(b, k, q)
     z7 = k.down(0.70, -0.08)
     hoop = [V((-0.70, -0.08, z7)), V((-0.70, -0.08, 1.36)), V((0.70, -0.08, 1.36)), V((0.70, -0.08, z7))]
-    b.tube(bend(hoop, 0.10, S(6, q, 2)), 0.022, m["rust"], segs=S(12, q, 6))
+    b.tube(bend(hoop, 0.10, S(6, q, 2)), 0.022, m["paint2"], segs=S(12, q, 6))
     for sx in (-1, 1):
-        b.box((sx * 0.70, -0.08, z7 + 0.002), (0.06, 0.08, 0.004), m["rust"])
-        b.tube([V((sx * 0.64, -0.08, 1.33)), V((sx * 0.52, -0.21, k.down(0.52, -0.06) + 0.04))], 0.014, m["rust"], segs=S(8, q, 5))
+        b.box((sx * 0.70, -0.08, z7 + 0.002), (0.06, 0.08, 0.004), m["paint2"])
+        b.tube([V((sx * 0.64, -0.08, 1.33)), V((sx * 0.52, -0.21, k.down(0.52, -0.06) + 0.04))], 0.014, m["paint2"], segs=S(8, q, 5))
     for x, r, col in ((-0.36, 0.065, "clear"), (0.0, 0.08, "clear"), (0.36, 0.065, "clear")):
         stalk_lamp(b, k, q, V((x, -0.08, 1.36)), V((x, -0.08, 1.36 + r + 0.035)), (0, 1, -0.05), r, 0.08, col,
-                   HEAD_L if x <= 0 else HEAD_R, housing="red" if x == 0 else "rust")
+                   HEAD_L if x <= 0 else HEAD_R, housing="red" if x == 0 else "paint2")
 
 
 def cage_headache(b, k, q):
@@ -452,17 +452,17 @@ def cage_headache(b, k, q):
     y = -0.68
     sg = S(12, q, 6)
     b.tube(bend([V((-0.52, y, zf + 0.012)), V((-0.52, y, 1.34)), V((0.52, y, 1.34)), V((0.52, y, zf + 0.012))], 0.08, S(6, q, 2)),
-           0.022, m["rust"], segs=sg)
-    b.tube([V((-0.52, y, 0.72)), V((0.52, y, 0.72))], 0.019, m["rust"], segs=sg)
+           0.022, m["paint2"], segs=sg)
+    b.tube([V((-0.52, y, 0.72)), V((0.52, y, 0.72))], 0.019, m["paint2"], segs=sg)
     b.sheet([[V((x, y, 1.31)), V((x, y, 0.74))] for x in (-0.5, 0.5)], (0, 0.002, 0), m["mesh"], m["mesh"], edges=False)
     for x in (-0.17, 0.17):
-        b.bar((x, y + 0.004, 0.72), (x, y + 0.004, 1.34), 0.03, 0.005, m["rust"], up=(0, 1, 0))
+        b.bar((x, y + 0.004, 0.72), (x, y + 0.004, 1.34), 0.03, 0.005, m["paint2"], up=(0, 1, 0))
     for sx in (-1, 1):
         foot_plate(b, k, q, sx * 0.52, y, zf)
-        b.tube([V((sx * 0.52, y, 1.28)), V((sx * 0.52, -0.06, zr + 0.022))], 0.015, m["rust"], segs=S(8, q, 5))
-        b.box((sx * 0.52, -0.06, zr + 0.002), (0.06, 0.08, 0.004), m["rust"])
+        b.tube([V((sx * 0.52, y, 1.28)), V((sx * 0.52, -0.06, zr + 0.022))], 0.015, m["paint2"], segs=S(8, q, 5))
+        b.box((sx * 0.52, -0.06, zr + 0.002), (0.06, 0.08, 0.004), m["paint2"])
         lamp(b, k, q, V((sx * 0.30, y - 0.02, 1.40)), (0, -1, -0.1), 0.05, 0.06, "clear", REV_L if sx < 0 else REV_R, housing="rubber")
-        b.box((sx * 0.30, y, 1.36), (0.03, 0.03, 0.03), m["rust"])
+        b.box((sx * 0.30, y, 1.36), (0.03, 0.03, 0.03), m["paint2"])
 
 
 def cage_exo(b, k, q):
@@ -474,19 +474,19 @@ def cage_exo(b, k, q):
     zs = [k.down(sx * 0.80, -0.29) or 0.07 for sx in (-1, 1)]
     zw = [k.down(sx * 0.74, 1.12) or 0.5 for sx in (-1, 1)]
     T = 1.27
-    b.tube(bend([V((-0.80, -0.29, zs[0])), V((-0.80, -0.29, T)), V((0.80, -0.29, T)), V((0.80, -0.29, zs[1]))], 0.12, st), 0.022, m["rust"], segs=sg)
+    b.tube(bend([V((-0.80, -0.29, zs[0])), V((-0.80, -0.29, T)), V((0.80, -0.29, T)), V((0.80, -0.29, zs[1]))], 0.12, st), 0.022, m["paint2"], segs=sg)
     b.tube(bend([V((-0.74, 1.12, zw[0])), V((-0.84, 0.98, 0.82)), V((-0.80, 0.72, T)), V((0.80, 0.72, T)), V((0.84, 0.98, 0.82)),
-                 V((0.74, 1.12, zw[1]))], 0.12, st), 0.022, m["rust"], segs=sg)
+                 V((0.74, 1.12, zw[1]))], 0.12, st), 0.022, m["paint2"], segs=sg)
     for i, sx in enumerate((-1, 1)):
-        b.tube([V((sx * 0.80, -0.27, T)), V((sx * 0.80, 0.70, T))], 0.022, m["rust"], segs=sg)
-        b.tube([V((sx * 0.79, -0.31, T - 0.06)), V((sx * 0.52, foot.y, foot.z))], 0.02, m["rust"], segs=sg)
+        b.tube([V((sx * 0.80, -0.27, T)), V((sx * 0.80, 0.70, T))], 0.022, m["paint2"], segs=sg)
+        b.tube([V((sx * 0.79, -0.31, T - 0.06)), V((sx * 0.52, foot.y, foot.z))], 0.02, m["paint2"], segs=sg)
         foot_plate(b, k, q, sx * 0.52, foot.y, zf)
         foot_plate(b, k, q, sx * 0.80, -0.29, zs[i], 0.08, 0.08)
         foot_plate(b, k, q, sx * 0.74, 1.12, zw[i], 0.08, 0.08)
         stalk_lamp(b, k, q, V((sx * 0.62, 0.72, T)), V((sx * 0.62, 0.74, T + 0.1)), (0, 1, -0.06), 0.07, 0.08, "clear",
                    HEAD_L if sx < 0 else HEAD_R)
-    b.tube([V((-0.80, -0.29, 0.45)), V((0.80, -0.29, 0.45))], 0.019, m["rust"], segs=sg)
-    b.tube([V((-0.80, 0.22, T)), V((0.80, 0.22, T))], 0.019, m["rust"], segs=sg)
+    b.tube([V((-0.80, -0.29, 0.45)), V((0.80, -0.29, 0.45))], 0.019, m["paint2"], segs=sg)
+    b.tube([V((-0.80, 0.22, T)), V((0.80, 0.22, T))], 0.019, m["paint2"], segs=sg)
 
 
 # ---------------------------------------------------------------------------------------------- jerry cans (misc_i)
@@ -511,11 +511,11 @@ def can_rails(b, k, q):
     m = k.m
     _, back = can_axes(k)
     for z in (0.98, 0.52):
-        b.bar(rail_point(k, -0.47, z), rail_point(k, 0.47, z), 0.04, 0.006, m["rust"], up=back)
+        b.bar(rail_point(k, -0.47, z), rail_point(k, 0.47, z), 0.04, 0.006, m["paint2"], up=back)
         for x in (-0.44, 0.44):
             p = rail_point(k, x, z) - back * 0.003
             wy = k.behind(x, z) or -0.24
-            b.bar(p, V((x, wy - 0.002, z)), 0.035, 0.006, m["rust"], up=(1, 0, 0))
+            b.bar(p, V((x, wy - 0.002, z)), 0.035, 0.006, m["paint2"], up=(1, 0, 0))
             bolts(b, k, q, [rail_point(k, x, z) + back * 0.003], back)
 
 
@@ -562,12 +562,12 @@ def jerrycan(b, k, q, x, w=0.345, d=0.165, h=0.47, mat="olive", handles=3, water
     # tray with an outer lip, two hangers up to the lower rail, rubber strap round the can
     e = 0.012
     b.plate([(-d / 2 - e, -w / 2 - e), (d / 2 + e, -w / 2 - e), (d / 2 + e, w / 2 + e), (-d / 2 - e, w / 2 + e)],
-            base - up * 0.004, back, X, 0.006, m["rust"])
+            base - up * 0.004, back, X, 0.006, m["paint2"])
     lip = base + back * (d / 2 + e) + up * 0.02
-    b.plate([(-w / 2 - e, -0.024), (w / 2 + e, -0.024), (w / 2 + e, 0.024), (-w / 2 - e, 0.024)], lip, X, up, 0.006, m["rust"])
+    b.plate([(-w / 2 - e, -0.024), (w / 2 + e, -0.024), (w / 2 + e, 0.024), (-w / 2 - e, 0.024)], lip, X, up, 0.006, m["paint2"])
     for s in (-1, 1):
         p = base - back * (d / 2 + e) + X * (s * w * 0.35)
-        b.bar(p, rail_point(k, p.x, 0.52), 0.03, 0.005, m["rust"], up=(1, 0, 0))
+        b.bar(p, rail_point(k, p.x, 0.52), 0.03, 0.005, m["paint2"], up=(1, 0, 0))
     strap = [(px + math.copysign(0.004, px), py + math.copysign(0.004, py)) for px, py in outline]
     b.plate(strap, c + up * h * 0.18, back, X, 0.03, m["rubber"])
 
@@ -603,13 +603,13 @@ def shovel(b, k, q, c, axis=V((1, 0, 0)), normal=V((0, -1, 0)), blade="galv"):
     c, axis, normal = V(c), V(axis).normalized(), V(normal).normalized()
     perp = normal.cross(axis).normalized()
     b.plate([(0.12, -0.11), (0.12, 0.11), (-0.06, 0.105), (-0.12, 0.06), (-0.15, 0.0), (-0.12, -0.06), (-0.06, -0.105)],
-            c, axis, perp, 0.003, m[blade], edge_mat=m["rust"])
+            c, axis, perp, 0.003, m[blade], edge_mat=m["paint2"])
     sg = S(10, q, 6)
-    b.cyl(c + axis * 0.11, c + axis * 0.24, 0.022, m["rust"], segs=sg, r1=0.017)
+    b.cyl(c + axis * 0.11, c + axis * 0.24, 0.022, m["paint2"], segs=sg, r1=0.017)
     b.cyl(c + axis * 0.24, c + axis * 0.80, 0.016, m["wood"], segs=sg)
     e = c + axis * 0.80
     b.tube(bend([e, e + axis * 0.06 + perp * 0.045, e + axis * 0.15 + perp * 0.045, e + axis * 0.15 - perp * 0.045,
-                 e + axis * 0.06 - perp * 0.045, e], 0.02, S(3, q, 1)), 0.009, m["rust"], segs=S(6, q, 4))
+                 e + axis * 0.06 - perp * 0.045, e], 0.02, S(3, q, 1)), 0.009, m["paint2"], segs=S(6, q, 4))
 
 
 def pickaxe(b, k, q, c, axis=V((1, 0, 0)), normal=V((0, -1, 0))):
@@ -619,8 +619,8 @@ def pickaxe(b, k, q, c, axis=V((1, 0, 0)), normal=V((0, -1, 0))):
     b.cyl(c, c + axis * 0.78, 0.018, m["wood"], segs=S(10, q, 6), r1=0.015)
     h = c + axis * 0.74
     pts = [h - perp * 0.2 - axis * 0.035, h - perp * 0.1, h, h + perp * 0.1, h + perp * 0.2 - axis * 0.035]
-    b.tube(pts, lambda t: 0.019 * (1 - abs(2 * t - 1) * 0.8), m["rust"], segs=S(8, q, 5))
-    b.cyl(h - axis * 0.03, h + axis * 0.03, 0.026, m["rust"], segs=S(10, q, 6))
+    b.tube(pts, lambda t: 0.019 * (1 - abs(2 * t - 1) * 0.8), m["paint2"], segs=S(8, q, 5))
+    b.cyl(h - axis * 0.03, h + axis * 0.03, 0.026, m["paint2"], segs=S(10, q, 6))
 
 
 def tool_clamps(b, k, q, xs, zs, y=TY - 0.07):
@@ -629,7 +629,7 @@ def tool_clamps(b, k, q, xs, zs, y=TY - 0.07):
     for x in xs:
         wall = k.behind(x, 0.3) or -0.25
         for z in zs:
-            b.bar((x, wall - 0.002, z), (x, y, z), 0.03, 0.005, m["rust"], up=(1, 0, 0))
+            b.bar((x, wall - 0.002, z), (x, y, z), 0.03, 0.005, m["paint2"], up=(1, 0, 0))
         b.bar((x, y, zs[0]), (x, y, zs[-1]), 0.035, 0.004, m["rubber"], up=(0, 1, 0))
 
 
@@ -666,7 +666,7 @@ def tools_hilift(b, k, q):
     b.box((x, y, 1.06), (0.06, 0.03, 0.03), m["red"])
     for z in (0.2, 0.9):
         wall = k.behind(x, z) or -0.23
-        b.bar((x, wall - 0.002, z), (x, y - 0.012, z), 0.07, 0.005, m["rust"], up=(0, 0, 1))
+        b.bar((x, wall - 0.002, z), (x, y - 0.012, z), 0.07, 0.005, m["paint2"], up=(0, 0, 1))
         b.bar((x - 0.035, y - 0.012, z), (x + 0.035, y - 0.012, z), 0.03, 0.005, m["rubber"], up=(0, 1, 0))
     shovel(b, k, q, (-0.47, TY, 0.22))
     tool_clamps(b, k, q, (-0.15, 0.2), (0.12, 0.3))
@@ -734,11 +734,11 @@ def skull_spikes(b, k, q):
     m = k.m
     yg = grille_face(0.0) + 0.023
     c = V((0, yg, 0.32))
-    b.plate(circle(0.2, S(18, q, 10), jag=0.14), c, V((1, 0, 0)), V((0, 0, 1)), 0.006, m["rust"])
+    b.plate(circle(0.2, S(18, q, 10), jag=0.14), c, V((1, 0, 0)), V((0, 0, 1)), 0.006, m["paint2"])
     for i in range(S(9, q, 5)):
         a = math.radians(-30 + 240 * i / (S(9, q, 5) - 1))
         d = V((math.cos(a), 0, math.sin(a)))
-        b.cyl(c + d * 0.15 + V((0, 0.006, 0)), c + d * 0.34 + V((0, 0.03, 0)), 0.011, m["rust"], segs=S(6, q, 4), r1=0.002)
+        b.cyl(c + d * 0.15 + V((0, 0.006, 0)), c + d * 0.34 + V((0, 0.03, 0)), 0.011, m["paint2"], segs=S(6, q, 4), r1=0.002)
     bolts(b, k, q, [c + V((sx * 0.16, 0.004, -0.1)) for sx in (-1, 1)], (0, 1, 0))
 
 
@@ -811,12 +811,12 @@ def frames(pts):
 def chains_heavy(b, k, q):
     for path in chain_paths(k):
         if q < 0.5:  # LOW: links don't read at that distance; a thin square tube along the chain does
-            b.tube(resample(path, 0.10), 0.018, k.m["rust"], segs=4)
+            b.tube(resample(path, 0.10), 0.018, k.m["paint2"], segs=4)
             continue
         pts = resample(path, 0.052)
         for i, (p, (t, u)) in enumerate(zip(pts, frames(pts))):
             up = u if i % 2 else t.cross(u)
-            b.link(p, t, up, k.m["rust"], length=0.075, width=0.045, wire=0.0085, segs=6 if q >= 1 else 3,
+            b.link(p, t, up, k.m["paint2"], length=0.075, width=0.045, wire=0.0085, segs=6 if q >= 1 else 3,
                    steps=3 if q >= 1 else 2)
 
 
@@ -825,24 +825,32 @@ def chains_rope(b, k, q):
         b.tube(resample(path, 0.035 / max(q, 0.25)), 0.014, k.m["wrap"], segs=S(8, q, 5))
 
 
-def basket(b, k, q, y0=-0.10, y1=0.64, z=1.34):
+def roof_top(k, y0, y1, x=0.66):
+    """the roof's highest point under a rack from y0 to y1 and -x to x (horns and cab lights are off under one)."""
+    return max(k.down(x * i / 4, y0 + (y1 - y0) * j / 4) or 1.12 for i in range(-4, 5) for j in range(5))
+
+
+def basket(b, k, q, y0=-0.10, y1=0.64):
+    """a tube roof basket on a mesh floor, 3 cm clear of the roof on four short legs. Returns its floor height."""
     m = k.m
+    z = roof_top(k, y0, y1) + 0.045
     sg, st = S(10, q, 5), S(4, q, 2)
     corners = [V((-0.68, y0, z)), V((0.68, y0, z)), V((0.68, y1, z)), V((-0.68, y1, z))]
-    b.tube(loop_path(corners, 0.06, st), 0.016, m["rust"], segs=sg, closed=True)
-    b.tube(loop_path([c + V((0, 0, 0.09)) for c in corners], 0.06, st), 0.013, m["rust"], segs=sg, closed=True)
+    b.tube(loop_path(corners, 0.06, st), 0.016, m["paint2"], segs=sg, closed=True)
+    b.tube(loop_path([c + V((0, 0, 0.09)) for c in corners], 0.06, st), 0.013, m["paint2"], segs=sg, closed=True)
     for c in corners + [V((0, y0, z)), V((0, y1, z)), V((-0.68, (y0 + y1) / 2, z)), V((0.68, (y0 + y1) / 2, z))]:
         cc = V((max(-0.65, min(0.65, c.x)), max(y0 + 0.03, min(y1 - 0.03, c.y)), z))
-        b.cyl(cc, cc + V((0, 0, 0.09)), 0.009, m["rust"], segs=S(6, q, 4), caps=False)
+        b.cyl(cc, cc + V((0, 0, 0.09)), 0.009, m["paint2"], segs=S(6, q, 4), caps=False)
     b.sheet([[V((x, y0 + 0.02, z - 0.004)), V((x, y1 - 0.02, z - 0.004))] for x in (-0.66, 0.66)], (0, 0, -0.002), m["mesh"], m["mesh"],
             edges=False)
     for x in (-0.33, 0.0, 0.33):
-        b.bar((x, y0, z - 0.012), (x, y1, z - 0.012), 0.03, 0.006, m["rust"])
+        b.bar((x, y0, z - 0.012), (x, y1, z - 0.012), 0.03, 0.006, m["paint2"])
     for sx in (-1, 1):
         for y in (y0 + 0.08, y1 - 0.08):
             zr = k.down(sx * 0.64, y)
-            b.cyl((sx * 0.64, y, zr), (sx * 0.64, y, z - 0.01), 0.014, m["rust"], segs=S(8, q, 5))
-            b.box((sx * 0.64, y, zr + 0.002), (0.05, 0.07, 0.004), m["rust"])
+            b.cyl((sx * 0.64, y, zr), (sx * 0.64, y, z - 0.01), 0.014, m["paint2"], segs=S(8, q, 5))
+            b.box((sx * 0.64, y, zr + 0.002), (0.05, 0.07, 0.004), m["paint2"])
+    return z
 
 
 def tyre(b, k, q, c, axis, r=0.34, w=0.17, rim=0.2):
@@ -860,25 +868,26 @@ def roof_basket(b, k, q):
 
 
 def roof_spare(b, k, q):
-    basket(b, k, q)
-    tyre(b, k, q, V((0.22, 0.27, 1.34 + 0.09)), (0, 0, 1))
+    z = basket(b, k, q)
+    tyre(b, k, q, V((0.22, 0.27, z + 0.09)), (0, 0, 1))
     up, X = V((0, 0, 1)), V((1, 0, 0))
     m = k.m
-    c = V((-0.42, 0.27, 1.34 + 0.085))  # a red can lying in the basket
+    c = V((-0.42, 0.27, z + 0.085))  # a red can lying in the basket
     b.plate([(-0.17, -0.235), (0.17, -0.235), (0.17, 0.235), (-0.17, 0.235)], c, X, V((0, 1, 0)), 0.165, m["red"])
     for s in (-1, 1):  # ratchet straps over the tyre
-        b.bar((0.22 + s * 0.12, -0.08, 1.518), (0.22 + s * 0.12, 0.62, 1.518), 0.03, 0.004, m["canvas"])
+        b.bar((0.22 + s * 0.12, -0.08, z + 0.178), (0.22 + s * 0.12, 0.62, z + 0.178), 0.03, 0.004, m["canvas"])
 
 
 def roof_searchlights(b, k, q):
     m = k.m
-    y, z = 0.50, 1.30
+    y = 0.50
+    z = roof_top(k, y - 0.03, y + 0.03, 0.62) + 0.05  # the bar on short posts
     for sx in (-1, 1):
         zr = k.down(sx * 0.60, y)
-        b.cyl((sx * 0.60, y, zr), (sx * 0.60, y, z), 0.015, m["rust"], segs=S(8, q, 5))
-        b.box((sx * 0.60, y, zr + 0.002), (0.05, 0.07, 0.004), m["rust"])
-    b.tube([V((-0.62, y, z)), V((0.62, y, z))], 0.018, m["rust"], segs=S(10, q, 5))
-    for x, r, col, hs in ((-0.38, 0.085, "clear", "galv"), (0.02, 0.06, "amber", "rust"), (0.38, 0.075, "clear", "red")):
+        b.cyl((sx * 0.60, y, zr), (sx * 0.60, y, z), 0.015, m["paint2"], segs=S(8, q, 5))
+        b.box((sx * 0.60, y, zr + 0.002), (0.05, 0.07, 0.004), m["paint2"])
+    b.tube([V((-0.62, y, z)), V((0.62, y, z))], 0.018, m["paint2"], segs=S(10, q, 5))
+    for x, r, col, hs in ((-0.38, 0.085, "clear", "galv"), (0.02, 0.06, "amber", "paint2"), (0.38, 0.075, "clear", "red")):
         stalk_lamp(b, k, q, V((x, y, z)), V((x, y + 0.02, z + r + 0.04)), (0, 1, -0.06), r, r * 1.2, col, HEAD_L if x < 0 else HEAD_R, housing=hs)
 
 
@@ -899,12 +908,16 @@ def trumpet(b, k, q, base, axis, L, r0, r1, mat="chrome"):
               mats=[k.m[mat]] * (n + 2) + [k.m["rubber"]] * len(inn))
 
 
-def horns_none(b, k, q):
-    """horns unbolted: their mount pads left on the roof with the bolt holes plugged."""
-    for x, y in HORN_MOUNTS:
+def plugs(b, k, pts):
+    """the holes an unbolted part leaves, welded up and painted over: flat body-colour discs 1 mm proud of the roof."""
+    for x, y in pts:
         z = k.down(x, y) or 1.12
-        b.box((x, y, z + 0.002), (0.06, 0.04, 0.004), k.m["rust"])
-        bolts(b, k, max(q, 0.5), [V((x + dx, y, z + 0.004)) for dx in (-0.018, 0.018)], (0, 0, 1), mat="rubber")
+        b.cyl((x, y, z - 0.002), (x, y, z + 0.001), 0.008, k.m["paint"], segs=8)
+
+
+def horns_none(b, k, q):
+    """horns unbolted, their bolt holes plugged."""
+    plugs(b, k, [(x + dx, y) for x, y in HORN_MOUNTS for dx in (-0.018, 0.018)])
 
 
 def horns_train(b, k, q):
@@ -916,31 +929,29 @@ def horns_train(b, k, q):
     for x, L, r1 in ((-0.11, 0.30, 0.048), (0.0, 0.40, 0.056), (0.11, 0.24, 0.042)):
         trumpet(b, k, q, V((x, 0.06, zm)), (0, 1, 0.04), L, 0.018, r1)
     for sx in (-1, 1):
-        b.bar((sx * 0.13, 0.06, zr), (sx * 0.13, 0.06, zm), 0.04, 0.006, m["rust"], up=(1, 0, 0))
-        b.box((sx * 0.13, 0.06, zr + 0.002), (0.05, 0.07, 0.004), m["rust"])
+        b.bar((sx * 0.13, 0.06, zr), (sx * 0.13, 0.06, zm), 0.04, 0.006, m["paint2"], up=(1, 0, 0))
+        b.box((sx * 0.13, 0.06, zr + 0.002), (0.05, 0.07, 0.004), m["paint2"])
         bolts(b, k, q, [V((sx * 0.13, 0.06 + dy, zr + 0.004)) for dy in (-0.022, 0.022)], (0, 0, 1))
 
 
 def horns_ship(b, k, q):
-    """one big rusty ship's horn off a scrapyard: long throat on two saddle clamps, driver side (clear of the cab
+    """one big ship's horn off a scrapyard: long throat on two saddle clamps, driver side (clear of the cab
     lights at x -.22 / -.50)."""
     m = k.m
     x, L, r1 = -0.36, 0.50, 0.082
     zr = min(k.down(x, y) or 1.1 for y in (0.0, 0.3, 0.46))
     zc = zr + r1 + 0.012
-    trumpet(b, k, q, V((x, -0.04, zc)), (0, 1, 0), L, 0.022, r1, mat="rust")
+    trumpet(b, k, q, V((x, -0.04, zc)), (0, 1, 0), L, 0.022, r1, mat="paint2")
     for y in (0.06, 0.30):
         z = k.down(x, y) or zr
         b.cyl((x, y - 0.015, zc), (x, y + 0.015, zc), 0.03, m["galv"], segs=S(10, q, 6), caps=False)
-        b.bar((x, y, z), (x, y, zc - 0.026), 0.04, 0.006, m["rust"], up=(0, 1, 0))
+        b.bar((x, y, z), (x, y, zc - 0.026), 0.04, 0.006, m["paint2"], up=(0, 1, 0))
         foot_plate(b, k, q, x, y, z, 0.07, 0.05)
 
 
 def markers_none(b, k, q):
-    """cab lights taken off: rubber grommets in the holes."""
-    for x, y in MARKERS:
-        z = k.down(x, y) or 1.12
-        bolts(b, k, max(q, 0.5), [V((x + dx, y, z + 0.001)) for dx in (-0.02, 0.02)], (0, 0, 1), mat="rubber", r=0.009)
+    """cab lights taken off, their holes plugged."""
+    plugs(b, k, [(x + dx, y) for x, y in MARKERS for dx in (-0.02, 0.02)])
 
 
 def markers_bullet(b, k, q):
@@ -978,7 +989,7 @@ def markers_beacon(b, k, q):
     m = k.m
     x, y = 0.0, -0.07
     zr = k.down(x, y) or 1.12
-    b.box((x, y, zr + 0.004), (0.16, 0.16, 0.008), m["rust"])
+    b.box((x, y, zr + 0.004), (0.16, 0.16, 0.008), m["paint2"])
     bolts(b, k, q, [V((x + dx, y + dy, zr + 0.008)) for dx in (-0.06, 0.06) for dy in (-0.06, 0.06)], (0, 0, 1))
     c = V((x, y, zr + 0.008))
     b.cyl(c, c + V((0, 0, 0.035)), 0.062, m["rubber"], segs=S(16, q, 8))
@@ -1001,8 +1012,8 @@ def saddle_tanks(b, k, q):
         b.revolve(prof, c0, (0, 1, 0), m["galv"], segs=S(18, q, 8))
         for y in (0.22, 0.78):
             c = c0 + V((0, y, 0))
-            b.cyl(c - V((0, 0.015, 0)), c + V((0, 0.015, 0)), r + 0.004, m["rust"], segs=S(18, q, 8), caps=False)
-            b.bar(c + V((-sx * 0.02, 0, r)), V((c.x - sx * 0.02, c.y, zb + 0.01)), 0.03, 0.006, m["rust"], up=(0, 1, 0))
+            b.cyl(c - V((0, 0.015, 0)), c + V((0, 0.015, 0)), r + 0.004, m["paint2"], segs=S(18, q, 8), caps=False)
+            b.bar(c + V((-sx * 0.02, 0, r)), V((c.x - sx * 0.02, c.y, zb + 0.01)), 0.03, 0.006, m["paint2"], up=(0, 1, 0))
         cap = c0 + V((sx * r * 0.62, L * 0.3, r * 0.62))
         n = V((sx, 0, 1)).normalized()
         b.cyl(cap - n * 0.01, cap + n * 0.025, 0.035, m["galv"], segs=S(10, q, 6))
@@ -1015,9 +1026,9 @@ def rock_sliders(b, k, q):
         zc = min(k.up(sx * 0.80, y) or -0.34 for y in (0.1, 0.5, 0.9))
         z = zc - 0.06
         b.tube(bend([V((sx * 0.72, -0.30, z + 0.02)), V((sx * 0.93, -0.22, z)), V((sx * 0.93, 1.02, z)), V((sx * 0.72, 1.10, z + 0.02))],
-                    0.08, S(5, q, 2)), 0.024, m["rust"], segs=S(12, q, 6))
+                    0.08, S(5, q, 2)), 0.024, m["paint2"], segs=S(12, q, 6))
         for y in (0.05, 0.45, 0.85):
-            b.cyl((sx * 0.93, y, z), (sx * 0.62, y, zc + 0.01), 0.018, m["rust"], segs=S(8, q, 5))
+            b.cyl((sx * 0.93, y, z), (sx * 0.62, y, zc + 0.01), 0.018, m["paint2"], segs=S(8, q, 5))
 
 
 def running_boards(b, k, q):
@@ -1031,8 +1042,8 @@ def running_boards(b, k, q):
             b.box((sx * x, (y0 + y1) / 2, zb - 0.0175), (0.112, y1 - y0, 0.035), m["wood"])
         b.bar((sx * 0.995, y0, zb - 0.02), (sx * 0.995, y1, zb - 0.02), 0.045, 0.006, m["galv"], up=(1, 0, 0))
         for y in (y0 + 0.08, (y0 + y1) / 2, y1 - 0.08):
-            b.bar((sx * 0.99, y, zb - 0.04), (sx * 0.74, y, zb - 0.04), 0.04, 0.006, m["rust"], up=(0, 0, 1))
-            b.bar((sx * 0.76, y, zb - 0.04), (sx * 0.62, y, zc + 0.005), 0.04, 0.006, m["rust"], up=(0, 0, 1))
+            b.bar((sx * 0.99, y, zb - 0.04), (sx * 0.74, y, zb - 0.04), 0.04, 0.006, m["paint2"], up=(0, 0, 1))
+            b.bar((sx * 0.76, y, zb - 0.04), (sx * 0.62, y, zc + 0.005), 0.04, 0.006, m["paint2"], up=(0, 0, 1))
             if q >= 0.5:
                 bolts(b, k, q, [V((sx * x, y, zb)) for x in (0.815, 0.935)], (0, 0, 1), r=0.007)
 
@@ -1044,7 +1055,7 @@ def mud_flaps(belt):
         for sx in (-1, 1):
             y = -1.42
             zt = -0.02
-            b.tube(bend([V((sx * 0.48, y, 0.06)), V((sx * 1.12, y, 0.06)), V((sx * 1.12, y, zt))], 0.05, S(4, q, 2)), 0.016, m["rust"],
+            b.tube(bend([V((sx * 0.48, y, 0.06)), V((sx * 1.12, y, 0.06)), V((sx * 1.12, y, zt))], 0.05, S(4, q, 2)), 0.016, m["paint2"],
                    segs=S(8, q, 5))
             th = 0.014 if belt else 0.008
             bot = -0.60 if belt else -0.56
@@ -1064,26 +1075,26 @@ def blower(b, k, q):
     m = k.m
     y = 1.72
     h = k.down(0.0, y)
-    b.box((0, y, h + 0.012), (0.26, 0.42, 0.02), m["rust"])
+    b.box((0, y, h + 0.012), (0.26, 0.42, 0.02), m["paint2"])
     b.box((0, y, h + 0.085), (0.21, 0.36, 0.13), m["galv"])
     if q >= 0.5:
         for i in range(6):
             for sx in (-1, 1):
                 b.box((sx * 0.108, y - 0.15 + i * 0.06, h + 0.085), (0.012, 0.012, 0.12), m["galv"])
-    b.box((0, y + 0.19, h + 0.09), (0.23, 0.025, 0.15), m["rust"])
+    b.box((0, y + 0.19, h + 0.09), (0.23, 0.025, 0.15), m["paint2"])
     p = V((0, y + 0.225, h + 0.10))
-    b.cyl(p - V((0, 0.02, 0)), p + V((0, 0.025, 0)), 0.062, m["rust"], segs=S(16, q, 8))
+    b.cyl(p - V((0, 0.02, 0)), p + V((0, 0.025, 0)), 0.062, m["paint2"], segs=S(16, q, 8))
     b.bar(p + V((0, 0.003, 0.06)), V((0, y + 0.29, h + 0.005)), 0.035, 0.008, m["rubber"], up=(0, 1, 0))
     b.bar(p + V((0, 0.003, -0.06)), V((0, y + 0.30, h - 0.02)), 0.035, 0.008, m["rubber"], up=(0, 1, 0))
     # scoop with butterflies
     s = V((0, y + 0.02, h + 0.215))
-    b.box(s, (0.20, 0.22, 0.10), m["rust"], skip=("+y",))
+    b.box(s, (0.20, 0.22, 0.10), m["paint2"], skip=("+y",))
     b.quad([s + V((-0.095, 0.09, -0.045)), s + V((0.095, 0.09, -0.045)), s + V((0.095, 0.09, 0.045)), s + V((-0.095, 0.09, 0.045))],
            [(0, 0), (1, 0), (1, 1), (0, 1)], m["rubber"])
     for sx in (-1, 1):
-        b.box(s + V((sx * 0.099, 0.105, 0)), (0.006, 0.03, 0.1), m["rust"])
-    b.box(s + V((0, 0.105, 0.048)), (0.2, 0.03, 0.006), m["rust"])
-    b.box(s + V((0, 0.105, -0.048)), (0.2, 0.03, 0.006), m["rust"])
+        b.box(s + V((sx * 0.099, 0.105, 0)), (0.006, 0.03, 0.1), m["paint2"])
+    b.box(s + V((0, 0.105, 0.048)), (0.2, 0.03, 0.006), m["paint2"])
+    b.box(s + V((0, 0.105, -0.048)), (0.2, 0.03, 0.006), m["paint2"])
     for z in (-0.02, 0.02):
         b.box(s + V((0, 0.095, z)), (0.19, 0.004, 0.012), m["galv"])
     bolts(b, k, q, [V((sx * 0.115, y + sy * 0.19, h + 0.022)) for sx in (-1, 1) for sy in (-1, 1)], (0, 0, 1))
@@ -1097,11 +1108,11 @@ def hood_scoop(b, k, q):
     for i in range(n + 1):
         x = -0.17 + 0.34 * i / n
         rows.append([V((x, y0, k.down(x, y0) + 0.004)), V((x, y1, k.down(x, y1) + 0.12))])
-    b.sheet(rows, (0, 0, -0.004), m["paint"], m["rust"], m["rust"])
+    b.sheet(rows, (0, 0, -0.004), m["paint"], m["paint2"], m["paint2"])
     for r in (rows[0], rows[-1]):
         x = r[0].x
         zf = k.down(x, y1) + 0.004
-        b.plate([(0, 0), (y1 - y0, 0), (y1 - y0, r[1].z - zf + 0.0)], V((x, y0, r[0].z)), V((0, 1, 0)), V((0, 0, 1)), 0.004, m["rust"])
+        b.plate([(0, 0), (y1 - y0, 0), (y1 - y0, r[1].z - zf + 0.0)], V((x, y0, r[0].z)), V((0, 1, 0)), V((0, 0, 1)), 0.004, m["paint2"])
     zf = k.down(0, y1)
     b.sheet([[V((x, y1 - 0.01, zf + 0.008)), V((x, y1 - 0.01, zf + 0.115))] for x in (-0.165, 0.165)], (0, -0.002, 0), m["mesh"],
             m["mesh"], edges=False)
@@ -1125,7 +1136,7 @@ def door_plate(sx):
                 x = k.side(sx, y, z) or sx * 0.87
                 col.append(V((x + sx * 0.006, y, z)))
             grid.append(col)
-        b.sheet(grid, (-sx * 0.006, 0, 0), m["rust"], m["rust"], m["rust"])
+        b.sheet(grid, (-sx * 0.006, 0, 0), m["paint2"], m["paint2"], m["paint2"])
         if q >= 0.5:
             for i in (0, ny):
                 for j in range(nz + 1):
@@ -1149,15 +1160,15 @@ def window_bars(sx):
         on = lambda y, z, off=0.022: V(((k.side(sx, y, z) or sx * 0.82) + sx * off, y, z))
         sg = S(8, q, 4)
         frame = [on(p.y, p.z) for p in loop_path([(0, y0, z0), (0, y1, z0), (0, y1, zc), (0, yc, z1), (0, y0, z1)], 0.05, S(4, q, 2))]
-        b.tube(frame, 0.011, m["rust"], segs=sg, closed=True)
+        b.tube(frame, 0.011, m["paint2"], segs=sg, closed=True)
         n = S(9, q, 4)
         for i in range(1, n):
             y = y0 + (y1 - y0) * i / n
             b.cyl(on(y, z0 + 0.005), on(y, top(y) - 0.005), 0.0065, m["galv"], segs=S(6, q, 4), caps=False)
-        b.bar(on(y0 + 0.01, 0.74, 0.03), on(y1 - 0.01, 0.74, 0.03), 0.03, 0.006, m["rust"], up=(sx, 0, 0))
+        b.bar(on(y0 + 0.01, 0.74, 0.03), on(y1 - 0.01, 0.74, 0.03), 0.03, 0.006, m["paint2"], up=(sx, 0, 0))
         for y, z in ((y0 + 0.04, z0), (y1 - 0.04, z0), (y0 + 0.04, z1), (yc - 0.04, z1)):
             skin, rod = on(y, z, 0.003), on(y, z)
-            b.bar(skin, rod, 0.035, 0.03, m["rust"], up=(0, 0, 1))  # welded standoff block
+            b.bar(skin, rod, 0.035, 0.03, m["paint2"], up=(0, 0, 1))  # welded standoff block
             if q >= 0.5:
                 b.bolt(on(y, z + (0.028 if z == z0 else -0.028), 0.0), (sx, 0, 0), m["galv"])
     return part
@@ -1172,60 +1183,72 @@ def plates_and_bars(sx):
 
 
 # ---------------------------------------------------------------------------------------------- front bar
-def push_bar(b, k, q):
+def steel_beam(b, k, q):
+    """DIY steel front beam in place of the chrome bar (misc_q): a C-channel with bevelled ends, its face on the old
+    bar's plane (the plate and indicator pods stay on it), flat-bar brackets back to the frame horns. Every Front Bar
+    stands on it. Returns (face y, centre z, half height, depth)."""
     m = k.m
-    yb = BUMPER_Y - 0.03  # feet on the factory bumper's top
-    zb = [BUMPER_Z + 0.075] * 2
-    b.tube(bend([V((-0.40, yb, zb[0])), V((-0.40, yb + 0.12, 0.40)), V((0.40, yb + 0.12, 0.40)), V((0.40, yb, zb[1]))], 0.08,
-                S(6, q, 2)), 0.024, m["rust"], segs=S(12, q, 6))
-    b.tube([V((-0.40, yb + 0.07, 0.17)), V((0.40, yb + 0.07, 0.17))], 0.02, m["rust"], segs=S(12, q, 6))
+    yf, zc, hh, dp = BUMPER_Y, BUMPER_Z, 0.09, 0.12
+    n = S(12, q, 4)
+    xs = sorted(set([-0.98 + 1.96 * i / n for i in range(n + 1)] + [-0.75, 0.75]))
+    yb = lambda x: yf - 0.25 * max(abs(x) - 0.75, 0.0)
+    prof = [(-dp, hh), (0.0, hh), (0.0, -hh), (-dp, -hh)]
+    G = [[V((x, yb(x) + dy, zc + dz)) for dy, dz in prof] for x in xs]
+    skin(b, G, m["paint2"], m["paint2"], (0, 1, 0), t=0.008, caps=(True, True))
     for sx in (-1, 1):
-        foot_plate(b, k, q, sx * 0.40, yb, zb[(sx + 1) // 2], 0.08, 0.08)
+        b.bar((sx * 0.5, SPLASH_Y - 0.06, zc + 0.05), (sx * 0.5, yf - dp, zc), 0.06, 0.012, m["paint2"], up=(1, 0, 0))
+    if q >= 0.5:
+        bolts(b, k, q, [V((x, yf + 0.001, zc + dz)) for x in (-0.7, -0.45, 0.45, 0.7) for dz in (-0.05, 0.05)], (0, 1, 0))
+    return yf, zc, hh, dp
+
+
+def push_bar(b, k, q):
+    """steel beam with a tube push hoop standing on its top."""
+    m = k.m
+    yf, zc, hh, dp = steel_beam(b, k, q)
+    yb, zb = yf - dp / 2, zc + hh  # feet on the beam's top
+    b.tube(bend([V((-0.40, yb, zb)), V((-0.40, yb + 0.12, 0.40)), V((0.40, yb + 0.12, 0.40)), V((0.40, yb, zb))], 0.08,
+                S(6, q, 2)), 0.024, m["paint2"], segs=S(12, q, 6))
+    b.tube([V((-0.40, yb + 0.07, 0.17)), V((0.40, yb + 0.07, 0.17))], 0.02, m["paint2"], segs=S(12, q, 6))
+    for sx in (-1, 1):
+        foot_plate(b, k, q, sx * 0.40, yb, zb, 0.08, 0.08)
 
 
 def cow_catcher(b, k, q):
+    """steel beam with a tube cow catcher pointed out in front of it, tabbed to the beam's face."""
     m = k.m
+    yf, zc, hh, dp = steel_beam(b, k, q)
     sg = S(10, q, 5)
     tip_t, tip_b = V((0, 2.95, -0.06)), V((0, 2.95, -0.44))
     for sx in (-1, 1):
         at, ab = V((sx * 0.47, 2.70, 0.02)), V((sx * 0.47, 2.66, -0.38))
-        b.tube([at, tip_t], 0.02, m["rust"], segs=sg)
-        b.tube([ab, tip_b], 0.02, m["rust"], segs=sg)
-        b.tube([at, ab], 0.02, m["rust"], segs=sg)
+        b.tube([at, tip_t], 0.02, m["paint2"], segs=sg)
+        b.tube([ab, tip_b], 0.02, m["paint2"], segs=sg)
+        b.tube([at, ab], 0.02, m["paint2"], segs=sg)
         n = S(6, q, 3)
         for i in range(1, n):
             f = i / n
-            b.cyl(at.lerp(tip_t, f), ab.lerp(tip_b, f), 0.012, m["rust"], segs=S(6, q, 4), caps=False)
-        yb = k.front(sx * 0.47, 0.02) or 2.6
-        b.bar(at, V((sx * 0.47, yb - 0.01, 0.02)), 0.04, 0.008, m["rust"], up=(1, 0, 0))
-    b.tube([tip_t, tip_b], 0.02, m["rust"], segs=sg)
+            b.cyl(at.lerp(tip_t, f), ab.lerp(tip_b, f), 0.012, m["paint2"], segs=S(6, q, 4), caps=False)
+        yt = at.y + (ab.y - at.y) * (at.z - zc) / (at.z - ab.z)  # the upright's y at the beam's centre line
+        b.bar(V((sx * 0.47, yf - 0.004, zc)), V((sx * 0.47, yt, zc)), 0.05, 0.008, m["paint2"], up=(1, 0, 0))
+    b.tube([tip_t, tip_b], 0.02, m["paint2"], segs=sg)
 
 
 def winch_bumper(b, k, q):
-    """DIY steel winch bumper in place of the chrome bar (misc_q): a C-channel beam with bevelled ends, its face on the
-    old bar's plane (the plate and indicator pods stay on it); an olive PTO winch behind it, left of the plate, cable
-    out through a roller fairlead to a hook; D-ring shackles each side."""
+    """steel beam with an olive PTO winch behind it, left of the plate, cable out through a roller fairlead to a hook;
+    D-ring shackles each side."""
     m = k.m
-    yf, zc, hh, dp = BUMPER_Y, BUMPER_Z, 0.09, 0.12  # face, centre height, half height, depth
-    n = S(12, q, 4)
-    xs = [-0.98 + 1.96 * i / n for i in range(n + 1)]
-    xs = sorted(set(xs + [-0.75, 0.75]))
-    yb = lambda x: yf - 0.25 * max(abs(x) - 0.75, 0.0)
-    prof = [(-dp, hh), (0.0, hh), (0.0, -hh), (-dp, -hh)]
-    G = [[V((x, yb(x) + dy, zc + dz)) for dy, dz in prof] for x in xs]
-    skin(b, G, m["rust"], m["rust"], (0, 1, 0), t=0.008, caps=(True, True))
-    sg = S(10, q, 6)
+    yf, zc, hh, dp = steel_beam(b, k, q)
     for sx in (-1, 1):
-        b.bar((sx * 0.5, 2.33, zc + 0.05), (sx * 0.5, yf - dp, zc), 0.06, 0.012, m["rust"], up=(1, 0, 0))
         x = sx * 0.62  # shackle tab + D-ring
-        b.box((x, yf + 0.02, zc), (0.016, 0.05, 0.07), m["rust"])
+        b.box((x, yf + 0.02, zc), (0.016, 0.05, 0.07), m["paint2"])
         ring = bend([V((x - 0.035, yf + 0.03, zc + 0.012)), V((x - 0.035, yf + 0.085, zc + 0.012)), V((x + 0.035, yf + 0.085, zc + 0.012)),
                      V((x + 0.035, yf + 0.03, zc + 0.012))], 0.03, S(4, q, 2))
         b.tube(ring, 0.009, m["galv"], segs=S(8, q, 5))
         b.cyl(V((x - 0.045, yf + 0.03, zc + 0.012)), V((x + 0.045, yf + 0.03, zc + 0.012)), 0.008, m["galv"], segs=S(8, q, 5))
     # winch: drum between two cheek plates on a base plate behind the beam, gearbox on the outer end
     wx, wy, wz = -0.17, yf - dp - 0.055, zc + 0.01  # tucked into the channel's open back: clear of a Heavy Tow Chain
-    b.box((wx - 0.02, wy, zc - hh + 0.006), (0.40, 0.13, 0.012), m["rust"])
+    b.box((wx - 0.02, wy, zc - hh + 0.006), (0.40, 0.13, 0.012), m["paint2"])
     for x in (wx - 0.14, wx + 0.14):
         b.plate([(-0.07, -0.08), (0.07, -0.08), (0.06, 0.07), (-0.06, 0.07)], V((x, wy, wz)), V((0, 1, 0)), V((0, 0, 1)), 0.012, m["olive"])
     b.cyl(V((wx - 0.135, wy, wz)), V((wx + 0.135, wy, wz)), 0.05, m["olive"], segs=S(14, q, 6))
@@ -1234,23 +1257,21 @@ def winch_bumper(b, k, q):
     b.cyl(V((wx - 0.26, wy, wz + 0.02)), V((wx - 0.30, wy, wz + 0.02)), 0.035, m["olive"], segs=S(10, q, 5))
     for x in (wx - 0.135, wx + 0.135):
         b.cyl(V((x, wy, wz + 0.07)), V((x, wy + 0.0, wz + 0.09)), 0.008, m["galv"], segs=6)  # tie rod nuts
-    b.cyl(V((wx - 0.14, wy, wz + 0.08)), V((wx + 0.14, wy, wz + 0.08)), 0.008, m["rust"], segs=6)
+    b.cyl(V((wx - 0.14, wy, wz + 0.08)), V((wx + 0.14, wy, wz + 0.08)), 0.008, m["paint2"], segs=6)
     # roller fairlead on the face, cable through it, hook pulled up to the top roller
     fx, fy = wx, yf + 0.012
     for dz in (-0.045, 0.045):
-        b.box((fx, fy, zc + dz + math.copysign(0.02, dz)), (0.24, 0.024, 0.03), m["rust"])
+        b.box((fx, fy, zc + dz + math.copysign(0.02, dz)), (0.24, 0.024, 0.03), m["paint2"])
         b.cyl(V((fx - 0.08, fy + 0.006, zc + dz)), V((fx + 0.08, fy + 0.006, zc + dz)), 0.014, m["galv"], segs=S(8, q, 5))
     for dx in (-0.1, 0.1):
-        b.box((fx + dx + math.copysign(0.01, dx), fy, zc), (0.03, 0.024, 0.15), m["rust"])
+        b.box((fx + dx + math.copysign(0.01, dx), fy, zc), (0.03, 0.024, 0.15), m["paint2"])
         b.cyl(V((fx + dx, fy + 0.006, zc - 0.045)), V((fx + dx, fy + 0.006, zc + 0.045)), 0.014, m["galv"], segs=S(8, q, 5))
     b.tube([V((wx, wy + 0.03, wz - 0.05)), V((fx, yf - 0.02, zc - 0.02)), V((fx, fy + 0.03, zc - 0.02)), V((fx, fy + 0.05, zc + 0.02))], 0.006,
            m["galv"], segs=5, caps=False)
     h = V((fx, fy + 0.055, zc + 0.03))
     b.box(h, (0.03, 0.03, 0.05), m["red"])  # hook block
     b.tube(bend([h + V((0, 0, 0.02)), h + V((0, 0.03, 0.06)), h + V((0, 0.0, 0.1)), h + V((0, -0.02, 0.085))], 0.015, S(3, q, 2)),
-           0.009, m["rust"], segs=S(8, q, 5))
-    if q >= 0.5:
-        bolts(b, k, q, [V((x, yf + 0.001, zc + dz)) for x in (-0.7, -0.45, 0.45, 0.7) for dz in (-0.05, 0.05)], (0, 1, 0))
+           0.009, m["paint2"], segs=S(8, q, 5))
 
 
 # ---------------------------------------------------------------------------------------------- front end
@@ -1462,15 +1483,35 @@ def front_fender(b, k, q, sx, top="paint", under="rubber"):
         if len(pts) > 2:
             b.tube(pts, 0.009, k.m[top], segs=S(8, q, 5))
     apron = [[V((sx * (side_x(k, y) - 0.008), y, front_z(y) + 0.002)), V((sx * (X_IN + 0.004), y, front_z(y) + 0.002))]
-             for y in [1.10 + i * 0.04 for i in range(round((2.30 - 1.10) / 0.04) + 1)] if side_x(k, y) < X_IN - 0.02]
+             for y in [1.10 + i * 0.04 for i in range(round((SPLASH_Y0 - 1.10) / 0.04) + 1)] if side_x(k, y) < X_IN - 0.02]
     if len(apron) > 1:
         b.sheet(apron, (0, 0, -0.005), k.m[top], k.m[under], edges=False)
-        y, zt = apron[-1][0].y + 0.003, apron[-1][0].z  # splash panel down from the apron's front edge: shuts the slot
-        b.sheet([[V((sx * x, y, zt)), V((sx * x, y, sill_z(y)))] for x in (0.33, X_IN + 0.004)], (0, -0.005, 0), k.m[top],
-                k.m[under], edges=False)  # between shell (from inside it) and fender; covers the frame block ending at 2.30
+    splash(b, k, q, sx, top, under)
 
 
-def fender_stays(b, k, q, sx, ys, x_out=0.86, z_of=None, mat="rust"):
+SPLASH_Y0, SPLASH_Y = 2.22, 2.30  # the apron hands over to the splash panel at y0; the panel's face (at shell and fender)
+
+
+def splash(b, k, q, sx, top="paint", under="rubber"):
+    """the splash apron under the headlamp: from the apron (at SPLASH_Y0) it rolls over its front edge and drops to a
+    lip turned back under the frame horn, bulged 2 cm forward between the radiator shell (it starts inside it) and the
+    fender's inner skirt (it ends inside that). Covers the frame block ending at 2.30."""
+    x0, x1 = 0.33, X_IN + 0.004
+    nx = S(8, q, 3)
+    cols = []
+    for j in range(nx + 1):
+        u = j / nx
+        x = x0 + (x1 - x0) * u
+        yf = SPLASH_Y + 0.02 * math.sin(math.pi * u)  # bulged forward: covers the frame horn ending at 2.30
+        zb = sill_z(yf)
+        prof = bend([V((0, SPLASH_Y0, front_z(SPLASH_Y0) + 0.002)), V((0, SPLASH_Y, front_z(SPLASH_Y) + 0.002)),
+                     V((0, yf + 0.012, zb + 0.06)), V((0, yf - 0.03, zb))], 0.05, S(5, q, 2))
+        cols.append([V((sx * x, p.y, p.z)) for p in prof])
+    G = [[cols[j][i] for j in range(nx + 1)] for i in range(len(cols[0]))]
+    skin(b, G, k.m[top], k.m[under], (0, 1, 0), t=0.005)
+
+
+def fender_stays(b, k, q, sx, ys, x_out=0.86, z_of=None, mat="paint2"):
     for y in ys:
         zf = k.down(sx * 0.5, y, z0=0.32) or 0.1
         b.bar((sx * 0.5, y, zf), (sx * x_out, y, (z_of or crown_z)(y) - 0.012), 0.035, 0.006, k.m[mat], up=(0, 1, 0))
@@ -1486,15 +1527,15 @@ def fenders_none(b, k, q):
     for sx in (-1, 1):
         for y in (1.40, 1.95):
             zf = k.down(sx * 0.5, y, z0=0.32) or 0.1
-            b.box((sx * 0.56, y, zf + 0.02), (0.08, 0.04, 0.04), k.m["rust"])
+            b.box((sx * 0.56, y, zf + 0.02), (0.08, 0.04, 0.04), k.m["paint2"])
             bolts(b, k, max(q, 0.5), [V((sx * 0.6, y, zf + 0.02))], (sx, 0, 0))
 
 
 def fenders_bobbed(b, k, q):
-    """factory fenders cut down with a grinder to the crown over the tyre: rusty, raw cut ends, braced to the frame."""
+    """factory fenders cut down with a grinder to the crown over the tyre: raw cut ends, braced to the frame."""
     for sx in (-1, 1):
         G = fender_grid(q, sx, 1.34, 2.04, x_in=0.68, d_in=0.04, bottom=lambda y, zc: zc - 0.07, nose=False)
-        skin(b, G, k.m["rust"], k.m["rust"], (0, 0, 1))
+        skin(b, G, k.m["paint"], k.m["rubber"], (0, 0, 1))
         fender_stays(b, k, q, sx, (1.46, 1.92), z_of=lambda y: crown_z(y) - 0.03)
 
 
@@ -1506,15 +1547,15 @@ def fenders_tube(b, k, q):
     for sx in (-1, 1):
         rails = {x: [V((sx * x, y, crown_z(y) + 0.01)) for y in ys] for x in (0.70, 1.12)}
         for pts in rails.values():
-            b.tube(pts, 0.018, m["rust"], segs=sg)
+            b.tube(pts, 0.018, m["paint2"], segs=sg)
         for i in range(0, n + 1, max(1, n // 4)):
-            b.tube([rails[0.70][i], rails[1.12][i]], 0.014, m["rust"], segs=sg)
+            b.tube([rails[0.70][i], rails[1.12][i]], 0.014, m["paint2"], segs=sg)
         b.sheet([[rails[0.70][i] + V((0, 0, 0.02)), rails[1.12][i] + V((0, 0, 0.02))] for i in range(n + 1)], (0, 0, -0.004),
-                m["galv"], m["rust"], m["rust"])
+                m["galv"], m["paint2"], m["paint2"])
         for i in (2, n - 2):
             p = rails[0.70][i]
             zf = k.down(sx * 0.5, p.y, z0=0.32) or 0.1
-            b.tube([V((sx * 0.5, p.y, zf)), p], 0.014, m["rust"], segs=sg)
+            b.tube([V((sx * 0.5, p.y, zf)), p], 0.014, m["paint2"], segs=sg)
 
 
 def side_bottom(k, y):
@@ -1565,7 +1606,7 @@ def sides_none(b, k, q):
     for sx in (-1, 1):
         e = hood_edge(k)
         for y, x, z in (e[1], e[len(e) // 2], e[-2]):
-            b.box((sx * (x - 0.012), y, z - 0.01), (0.012, 0.05, 0.03), k.m["rust"])
+            b.box((sx * (x - 0.012), y, z - 0.01), (0.012, 0.05, 0.03), k.m["paint2"])
 
 
 def sides_mesh(b, k, q):
@@ -1576,9 +1617,9 @@ def sides_mesh(b, k, q):
         b.sheet(rows, (-sx * 0.002, 0, 0), m["mesh"], m["mesh"], edges=False)
         for a, c in zip(rows, rows[1:]):
             for j in (0, 1):
-                b.bar(a[j], c[j], 0.02, 0.005, m["rust"], up=(sx, 0, 0))
+                b.bar(a[j], c[j], 0.02, 0.005, m["paint2"], up=(sx, 0, 0))
         for r in (rows[0], rows[len(rows) // 2], rows[-1]):
-            b.bar(r[0], r[1], 0.02, 0.005, m["rust"], up=(sx, 0, 0))
+            b.bar(r[0], r[1], 0.02, 0.005, m["paint2"], up=(sx, 0, 0))
 
 
 def sides_patch(b, k, q):
@@ -1587,9 +1628,9 @@ def sides_patch(b, k, q):
     for sx in (-1, 1):
         rows = side_rows(k, sx)
         n = len(rows)
-        for i, (a, c, mat) in enumerate(((0, n // 3 + 1, "olive"), (n // 3, 2 * n // 3 + 1, "rust"), (2 * n // 3, n, "galv"))):
+        for i, (a, c, mat) in enumerate(((0, n // 3 + 1, "olive"), (n // 3, 2 * n // 3 + 1, "paint2"), (2 * n // 3, n, "galv"))):
             part = [[p + V((sx * 0.002 * i, 0, 0)) for p in r] for r in rows[a:c]]
-            b.sheet(part, (-sx * 0.004, 0, 0), m[mat], m["rust"], m["rust"])
+            b.sheet(part, (-sx * 0.004, 0, 0), m[mat], m["paint2"], m["paint2"])
             if q >= 0.5:
                 bolts(b, k, q, [p + V((sx * 0.004 * (i + 1), 0, 0)) + V((0, 0, -0.02 if j == 0 else 0.02)) for r in (part[0], part[-1])
                                 for j, p in enumerate(r)], (sx, 0, 0))
@@ -1684,7 +1725,7 @@ def engine_6071(b, k, q):
            m["rubber"], segs=S(10, q, 6))
     for sx in (-1, 1):  # engine mounts down to the frame
         for y, x in ((EY1 - 0.03, 0.13), (EY0 + 0.03, 0.15)):
-            b.box((sx * (x + 0.04), y, CZ + 0.04), (0.09, 0.05, 0.015), m["rust"])
+            b.box((sx * (x + 0.04), y, CZ + 0.04), (0.09, 0.05, 0.015), m["paint2"])
 
 
 # ---------------------------------------------------------------------------------------------- factory steering wheel
@@ -1923,19 +1964,25 @@ def bumper_factory(b, k, q):
     """a 1940s chrome bar bumper: a rolled C-section, the ends wrapped back past the fender noses, two guards,
     black flat-bar brackets back to the frame horns."""
     m = k.m
-    prof = [(-0.045, 0.070), (-0.012, 0.075), (-0.002, 0.062), (0.0, 0.035), (0.0, -0.035), (-0.002, -0.062),
-            (-0.012, -0.075), (-0.045, -0.070)]  # (dy, dz) from the top lip round the face to the bottom lip
-    n = S(40, q, 10)
-    xs = [-1.02 + 2.04 * i / n for i in range(n + 1)]
-    yb = lambda x: BUMPER_Y - 1.2 * max(abs(x) - 0.8, 0.0) ** 2
-    G = [[V((x, yb(x) + dy, BUMPER_Z + dz)) for dy, dz in prof] for x in xs]
-    skin(b, G, m["chrome"], m["rubber"], (0, 1, 0), t=0.004, caps=(True, True), rims=(True, True))
+    prof = [(p.y, p.z) for p in bend([V((0, -0.05, 0.066)), V((0, -0.002, 0.077)), V((0, 0.004, 0.0)), V((0, -0.002, -0.077)),
+                                      V((0, -0.05, -0.066))], 0.022, S(5, q, 2))]  # (dy, dz): top lip, crowned face, bottom lip
+    XE0, XE1 = 0.97, 1.04  # the ends round off from XE0 to the tip at XE1
+    n, ne = S(40, q, 10), S(6, q, 2)
+    ends = [XE0 + (XE1 - XE0) * math.sin(math.pi / 2 * i / ne) for i in range(1, ne + 1)]
+    xs = sorted({round(-XE0 + 2 * XE0 * i / n, 5) for i in range(n + 1)} | {round(sx * x, 5) for x in ends for sx in (-1, 1)})
+    yb = lambda x: BUMPER_Y - 1.6 * max(abs(x) - 0.78, 0.0) ** 2
+
+    def row(x):
+        e = max(abs(x) - XE0, 0.0) / (XE1 - XE0)
+        f = max(math.sqrt(max(1 - e * e, 0.0)), 0.45)  # quarter-ellipse in plan: a rounded end, not a cut
+        return [V((x, yb(x) + (dy + 0.025) * f - 0.025, BUMPER_Z + dz * (0.55 + 0.45 * f))) for dy, dz in prof]
+    skin(b, [row(x) for x in xs], m["chrome"], m["rubber"], (0, 1, 0), t=0.004, caps=(True, True), rims=(True, True))
     sg = S(10, q, 6)
     for sx in (-1, 1):
         x = sx * 0.62
         b.tube(bend([V((x, BUMPER_Y + 0.004, BUMPER_Z - 0.06)), V((x, BUMPER_Y + 0.012, BUMPER_Z + 0.07)),
                      V((x, BUMPER_Y - 0.03, BUMPER_Z + 0.12))], 0.04, S(4, q, 2)), 0.016, m["chrome"], segs=sg)
-        b.bar((sx * 0.5, 2.33, BUMPER_Z + 0.05), (sx * 0.5, BUMPER_Y - 0.04, BUMPER_Z), 0.06, 0.012, m["rubber"], up=(1, 0, 0))
+        b.bar((sx * 0.5, SPLASH_Y - 0.06, BUMPER_Z + 0.05), (sx * 0.5, BUMPER_Y - 0.04, BUMPER_Z), 0.06, 0.012, m["rubber"], up=(1, 0, 0))
         bolts(b, k, q, [V((sx * 0.5 + d, BUMPER_Y + 0.001, BUMPER_Z)) for d in (-0.02, 0.02)], (0, 1, 0), mat="chrome")
 
 
@@ -1959,16 +2006,16 @@ def bed_base(b, k, q):
     for y in (DY0 - 0.08, DYM, DY1 + 0.14):
         zf = frame_top(k, y)
         for sx in (-1, 1):
-            b.box((sx * 0.49, y, (zf + DZ - 0.12) / 2), (0.07, 0.07, DZ - 0.12 - zf), m["rust"])
+            b.box((sx * 0.49, y, (zf + DZ - 0.12) / 2), (0.07, 0.07, DZ - 0.12 - zf), m["paint2"])
             bolts(b, k, q, [V((sx * 0.525, y + dy, zf + 0.03)) for dy in (-0.02, 0.02)], (sx, 0, 0))
     for sx in (-1, 1):
-        b.box((sx * 0.49, DYM, DZ - 0.09), (0.07, DL - 0.04, 0.06), m["rust"])
+        b.box((sx * 0.49, DYM, DZ - 0.09), (0.07, DL - 0.04, 0.06), m["paint2"])
     n = S(5, q, 3)
     for i in range(n):
-        b.box((0, DY0 - 0.06 - (DL - 0.12) * i / (n - 1), DZ - 0.03), (2 * DW - 0.04, 0.05, 0.06), m["rust"])
+        b.box((0, DY0 - 0.06 - (DL - 0.12) * i / (n - 1), DZ - 0.03), (2 * DW - 0.04, 0.05, 0.06), m["paint2"])
 
 
-def deck(b, k, q, mat="rust", planks=0):
+def deck(b, k, q, mat="paint2", planks=0):
     m = k.m
     if planks:
         n = S(planks, q, 4)
@@ -1983,7 +2030,7 @@ def deck(b, k, q, mat="rust", planks=0):
             bolts(b, k, q, [V((x, y, DZT)) for x in (-0.7, -0.35, 0.0, 0.35, 0.7)], (0, 0, 1), r=0.007)
 
 
-def edge_rails(b, k, q, mat="rust", h=0.06, pockets=()):
+def edge_rails(b, k, q, mat="paint2", h=0.06, pockets=()):
     m = k.m
     zc = DZT - h / 2 + 0.008
     for sx in (-1, 1):
@@ -2001,17 +2048,17 @@ def fender_z(y):
     return WZ + math.sqrt(max(FR * FR - (y - WY) ** 2, 0.0))
 
 
-def fenders(b, k, q, mat="rust"):
+def fenders(b, k, q, mat="paint2"):
     """arched fenders over the outer duals (55..125 degrees of a circle round the axle), turned-down outer lip,
     two diagonal stays under each to the deck cross-members."""
     m = k.m
     xo, n = 1.25, S(10, q, 4)
     prof = [(y, fender_z(y)) for y in (WY + FR * math.cos(math.radians(55 + 70 * i / n)) for i in range(n + 1))]
     for sx in (-1, 1):
-        b.sheet([[V((x, y, z)) for x in (sx * (DW - 0.03), sx * xo)] for y, z in prof], (0, 0, -0.004), m[mat], m["rust"], m["rust"])
-        b.sheet([[V((sx * xo, y, z)), V((sx * xo, y, z - 0.05))] for y, z in prof], (-sx * 0.004, 0, 0), m[mat], m["rust"], m["rust"])
+        b.sheet([[V((x, y, z)) for x in (sx * (DW - 0.03), sx * xo)] for y, z in prof], (0, 0, -0.004), m[mat], m["paint2"], m["paint2"])
+        b.sheet([[V((sx * xo, y, z)), V((sx * xo, y, z - 0.05))] for y, z in prof], (-sx * 0.004, 0, 0), m[mat], m["paint2"], m["paint2"])
         for y in (DY0 - 0.06, DYM):
-            b.bar((sx * 1.1, y, fender_z(y) - 0.002), (sx * 0.8, y, DZ - 0.05), 0.035, 0.006, m["rust"], up=(0, 1, 0))
+            b.bar((sx * 1.1, y, fender_z(y) - 0.002), (sx * 0.8, y, DZ - 0.05), 0.035, 0.006, m["paint2"], up=(0, 1, 0))
 
 
 def bed_lamps(b, k, q):
@@ -2037,7 +2084,7 @@ def stake_bed(b, k, q):
             b.box((sx * (DW + 0.006), DYM, DZT + zb), (0.02, DL + 0.03, 0.085), m["wood"])
         if q >= 0.5:  # steel corner straps
             for y in (ys[0], ys[-1]):
-                b.box((sx * (DW + 0.05), y, DZT + 0.3), (0.006, 0.05, 0.4), m["rust"])
+                b.box((sx * (DW + 0.05), y, DZT + 0.3), (0.006, 0.05, 0.4), m["paint2"])
     for x in (-0.45, 0.0, 0.45):
         b.box((x, DY0 + 0.035, DZT + (H + 0.1) / 2 - 0.04), (0.045, 0.026, H + 0.18), m["wood"])
     for zb in (0.09, 0.22, 0.35, 0.48):
@@ -2047,23 +2094,23 @@ def stake_bed(b, k, q):
                (i / 12 for i in range(13))]
         pts = resample(pts, 0.035)
         for i, (p, (t, u)) in enumerate(zip(pts, frames(pts))):
-            b.link(p, t, u if i % 2 else t.cross(u), m["rust"], length=0.05, width=0.03, wire=0.005, segs=5, steps=2)
+            b.link(p, t, u if i % 2 else t.cross(u), m["paint2"], length=0.05, width=0.03, wire=0.005, segs=5, steps=2)
 
 
 def flatbed(b, k, q):
     """steel flatbed: bolted deck plate, rope hooks along the rails, headboard with a mesh window guard."""
     m = k.m
     bed_base(b, k, q)
-    deck(b, k, q, "rust")
+    deck(b, k, q, "paint2")
     edge_rails(b, k, q, "galv", h=0.07)
     fenders(b, k, q)
     bed_lamps(b, k, q)
     sg = S(10, q, 5)
     y = DY0 + 0.03
-    b.tube(bend([V((-0.82, y, DZT)), V((-0.82, y, 1.05)), V((0.82, y, 1.05)), V((0.82, y, DZT))], 0.08, S(5, q, 2)), 0.022, m["rust"], segs=sg)
-    b.tube([V((-0.82, y, 0.72)), V((0.82, y, 0.72))], 0.018, m["rust"], segs=sg)
+    b.tube(bend([V((-0.82, y, DZT)), V((-0.82, y, 1.05)), V((0.82, y, 1.05)), V((0.82, y, DZT))], 0.08, S(5, q, 2)), 0.022, m["paint2"], segs=sg)
+    b.tube([V((-0.82, y, 0.72)), V((0.82, y, 0.72))], 0.018, m["paint2"], segs=sg)
     b.sheet([[V((x, y, 1.03)), V((x, y, 0.74))] for x in (-0.8, 0.8)], (0, 0.002, 0), m["mesh"], m["mesh"], edges=False)
-    b.box((0, y, DZT + 0.09), (1.64, 0.02, 0.18), m["rust"])
+    b.box((0, y, DZT + 0.09), (1.64, 0.02, 0.18), m["paint2"])
     if q >= 0.5:
         for sx in (-1, 1):
             for yy in [DY0 - 0.1 - 0.2 * i for i in range(6)]:
@@ -2071,15 +2118,15 @@ def flatbed(b, k, q):
                 b.tube(bend([p, p + V((sx * 0.035, 0, 0)), p + V((sx * 0.035, 0, -0.04))], 0.012, 2), 0.006, m["galv"], segs=6)
 
 
-def side_panel(b, k, q, sx, h, mat, inner="rust"):
+def side_panel(b, k, q, sx, h, mat, inner="paint2"):
     """a bed side panel on x = sx*DW, outside face `mat`, inside `inner`."""
     b.plate([(-DL / 2, 0), (DL / 2, 0), (DL / 2, h), (-DL / 2, h)], V((sx * (DW + 0.01), DYM, DZT)),
-            V((0, sx, 0)), V((0, 0, 1)), 0.02, k.m[mat], back_mat=k.m[inner], edge_mat=k.m["rust"])
+            V((0, sx, 0)), V((0, 0, 1)), 0.02, k.m[mat], back_mat=k.m[inner], edge_mat=k.m["paint2"])
 
 
-def end_panel(b, k, q, y, h, facing, mat, inner="rust", w=DW):
+def end_panel(b, k, q, y, h, facing, mat, inner="paint2", w=DW):
     b.plate([(-w, 0), (w, 0), (w, h), (-w, h)], V((0, y, DZT)), V((-facing, 0, 0)), V((0, 0, 1)), 0.02, k.m[mat],
-            back_mat=k.m[inner], edge_mat=k.m["rust"])
+            back_mat=k.m[inner], edge_mat=k.m["paint2"])
 
 
 def dropside(b, k, q):
@@ -2087,7 +2134,7 @@ def dropside(b, k, q):
     m = k.m
     H = 0.28
     bed_base(b, k, q)
-    deck(b, k, q, "rust")
+    deck(b, k, q, "paint2")
     fenders(b, k, q, "paint")
     bed_lamps(b, k, q)
     for sx in (-1, 1):
@@ -2095,7 +2142,7 @@ def dropside(b, k, q):
         b.bar((sx * (DW + 0.022), DY0 - 0.04, DZT + H * 0.5), (sx * (DW + 0.022), DY1 + 0.04, DZT + H * 0.5), 0.03, 0.006, m["paint"], up=(sx, 0, 0))
         b.tube([V((sx * (DW + 0.01), DY0, DZT + H + 0.01)), V((sx * (DW + 0.01), DY1, DZT + H + 0.01))], 0.014, m["galv"], segs=S(8, q, 5))
         for y in (DY0 + 0.0, DY1 - 0.0):
-            b.box((sx * (DW + 0.01), y, DZT + H / 2 + 0.02), (0.045, 0.045, H + 0.08), m["rust"])
+            b.box((sx * (DW + 0.01), y, DZT + H / 2 + 0.02), (0.045, 0.045, H + 0.08), m["paint2"])
             b.box((sx * (DW + 0.04), y - math.copysign(0.05, y - DYM), DZT + H - 0.04), (0.02, 0.05, 0.04), m["galv"])  # latch
         for y in (DY0 - 0.2, DYM, DY1 + 0.2):  # hinge knuckles
             b.cyl((sx * (DW + 0.022), y - 0.04, DZT + 0.01), (sx * (DW + 0.022), y + 0.04, DZT + 0.01), 0.012, m["galv"], segs=S(8, q, 5))
@@ -2104,7 +2151,7 @@ def dropside(b, k, q):
     b.sheet([[V((x, DY0 + 0.01, DZT + H + 0.21)), V((x, DY0 + 0.01, DZT + H + 0.5))] for x in (-0.8, 0.8)], (0, 0.002, 0),
             m["mesh"], m["mesh"], edges=False)
     b.tube(bend([V((-0.82, DY0 + 0.01, DZT + H + 0.2)), V((-0.82, DY0 + 0.01, DZT + H + 0.52)), V((0.82, DY0 + 0.01, DZT + H + 0.52)),
-                 V((0.82, DY0 + 0.01, DZT + H + 0.2))], 0.06, S(4, q, 2)), 0.016, m["rust"], segs=S(8, q, 5))
+                 V((0.82, DY0 + 0.01, DZT + H + 0.2))], 0.06, S(4, q, 2)), 0.016, m["paint2"], segs=S(8, q, 5))
     if q >= 0.5:
         for sx in (-1, 1):  # gate chains
             a, c = V((sx * (DW - 0.04), DY1 - 0.02, DZT + H - 0.02)), V((sx * (DW + 0.01), DY1 + 0.06, DZT + H + 0.02))
@@ -2133,26 +2180,26 @@ def scrap_bed(b, k, q):
     """scrap hauler: tall sides patched from whatever sheet was lying around, mesh on top, a load of junk."""
     m = k.m
     bed_base(b, k, q)
-    deck(b, k, q, "rust")
+    deck(b, k, q, "paint2")
     fenders(b, k, q)
     bed_lamps(b, k, q)
-    patches = [(-0.03, 0.40, 0.36, "rust"), (0.36, 0.70, 0.30, "olive"), (0.66, 0.97, 0.40, "galv")]  # (f0, f1, height)
+    patches = [(-0.03, 0.40, 0.36, "paint2"), (0.36, 0.70, 0.30, "olive"), (0.66, 0.97, 0.40, "galv")]  # (f0, f1, height)
     for sx in (-1, 1):
         for i, (f0, f1, h, mat) in enumerate(patches if sx > 0 else [(1 - b_, 1 - a, h, mt) for a, b_, h, mt in patches[::-1]]):
             y0, y1 = DY0 - DL * f0, DY0 - DL * f1
             off = 0.004 * i
             b.plate([(y1, 0), (y0, 0), (y0, h), (y1, h)] if sx > 0 else [(-y0, 0), (-y1, 0), (-y1, h), (-y0, h)],
-                    V((sx * (DW + 0.01 + off), 0, DZT)), V((0, sx, 0)), V((0, 0, 1)), 0.008, m[mat], back_mat=m["rust"])
+                    V((sx * (DW + 0.01 + off), 0, DZT)), V((0, sx, 0)), V((0, 0, 1)), 0.008, m[mat], back_mat=m["paint2"])
             if q >= 0.5:
                 bolts(b, k, q, [V((sx * (DW + 0.016 + off), y, DZT + z)) for y in (y0 - 0.03, y1 + 0.03) for z in (0.05, h - 0.05)], (sx, 0, 0))
         b.sheet([[V((sx * (DW + 0.01), y, DZT + 0.36)), V((sx * (DW + 0.01), y, DZT + 0.62))] for y in (DY0, DY1)], (-sx * 0.002, 0, 0),
                 m["mesh"], m["mesh"], edges=False)
         for y in (DY0, DYM, DY1):
-            b.box((sx * (DW + 0.025), y, DZT + 0.31), (0.03, 0.03, 0.62), m["rust"])
-        b.tube([V((sx * (DW + 0.025), DY0, DZT + 0.62)), V((sx * (DW + 0.025), DY1, DZT + 0.62))], 0.014, m["rust"], segs=S(8, q, 5))
+            b.box((sx * (DW + 0.025), y, DZT + 0.31), (0.03, 0.03, 0.62), m["paint2"])
+        b.tube([V((sx * (DW + 0.025), DY0, DZT + 0.62)), V((sx * (DW + 0.025), DY1, DZT + 0.62))], 0.014, m["paint2"], segs=S(8, q, 5))
     end_panel(b, k, q, DY0 + 0.01, 0.55, 1, "red")
     b.plate([(-0.5, 0), (0.6, 0), (0.55, 0.3), (-0.45, 0.33)], V((0.1, DY1 - 0.012, DZT)), V((1, 0, 0)), V((0, 0, 1)), 0.008, m["olive"],
-            back_mat=m["rust"])  # half a tailgate
+            back_mat=m["paint2"])  # half a tailgate
     drum(b, k, q, (-0.5, DYM + 0.27, DZT), mat="red")
     drum(b, k, q, (-0.47, DYM - 0.15, DZT), r=0.19, h=0.5, mat="blue")
     drum(b, k, q, (0.05, DYM + 0.22, DZT + 0.19), r=0.19, h=0.5, mat="olive", lying=(1, 0.25, 0))
@@ -2166,7 +2213,7 @@ def tow_rig(b, k, q):
     cable over a sheave to a hook block with a chain, amber beacon on top."""
     m = k.m
     bed_base(b, k, q)
-    deck(b, k, q, "rust")
+    deck(b, k, q, "paint2")
     edge_rails(b, k, q, h=0.05)
     fenders(b, k, q, "red")
     bed_lamps(b, k, q)
@@ -2184,7 +2231,7 @@ def tow_rig(b, k, q):
         b.plate([(-0.08, -0.08), (0.08, -0.08), (0.08, 0.08), (-0.08, 0.08)], apex + V((sx * 0.1, 0, 0)), V((0, -sx, 0)), V((0, 0, 1)),
                 0.01, m["red"])
     wd = V((0, DY0 - 0.18, DZT + 0.12))  # winch drum
-    b.cyl(wd - V((0.22, 0, 0)), wd + V((0.22, 0, 0)), 0.075, m["rust"], segs=S(16, q, 8))
+    b.cyl(wd - V((0.22, 0, 0)), wd + V((0.22, 0, 0)), 0.075, m["paint2"], segs=S(16, q, 8))
     b.cyl(wd - V((0.16, 0, 0)), wd + V((0.16, 0, 0)), 0.09, m["galv"], segs=S(16, q, 8))
     for sx in (-1, 1):
         b.plate([(-0.12, 0), (0.12, 0), (0.07, 0.24), (-0.07, 0.24)], V((sx * 0.24, wd.y, DZT)), V((0, sx, 0)), V((0, 0, 1)), 0.012, m["red"])
@@ -2194,11 +2241,11 @@ def tow_rig(b, k, q):
            segs=6, caps=False)
     b.box(hook + V((0, 0, 0.06)), (0.05, 0.08, 0.12), m["red"])
     b.tube([hook + V((0, 0.0, 0.0)), hook + V((0, 0.0, -0.06)), hook + V((0, -0.05, -0.1)), hook + V((0, -0.08, -0.06)),
-            hook + V((0, -0.07, -0.03))], 0.012, m["rust"], segs=S(8, q, 5))
+            hook + V((0, -0.07, -0.03))], 0.012, m["paint2"], segs=S(8, q, 5))
     if q >= 0.5:
         pts = resample([hook + V((0, 0, -0.04)) + V((0, 0.12 * t, -0.3 * math.sin(math.pi * t * 0.5))) for t in (i / 8 for i in range(9))], 0.04)
         for i, (p, (t, u)) in enumerate(zip(pts, frames(pts))):
-            b.link(p, t, u if i % 2 else t.cross(u), m["rust"], length=0.055, width=0.035, wire=0.0065, segs=5, steps=2)
+            b.link(p, t, u if i % 2 else t.cross(u), m["paint2"], length=0.055, width=0.035, wire=0.0065, segs=5, steps=2)
     stalk_lamp(b, k, q, apex + V((0, 0.0, 0.06)), apex + V((0, 0, 0.13)), (0, 0, 1), 0.04, 0.05, "amber", 7, housing="rubber")
 
 
@@ -2206,7 +2253,7 @@ def water_tank(b, k, q):
     """water bowser: domed blue tank on three saddles with two straps, manhole, rear ladder and tap; lockers each side."""
     m = k.m
     bed_base(b, k, q)
-    deck(b, k, q, "rust")
+    deck(b, k, q, "paint2")
     edge_rails(b, k, q, h=0.05)
     fenders(b, k, q)
     bed_lamps(b, k, q)
@@ -2216,7 +2263,7 @@ def water_tank(b, k, q):
     prof = [(0, 0), (0.2, 0.015), (R - 0.04, 0.05), (R, 0.1), (R, L - 0.1), (R - 0.04, L - 0.05), (0.2, L - 0.015), (0, L)]
     b.revolve(prof, V((0, y0, zc)), (0, 1, 0), m["blue"], segs=S(24, q, 10))
     for y in (DY0 - 0.14, DYM, DY1 + 0.16):  # saddles
-        b.box((0, y, DZT + 0.03), (0.5, 0.07, 0.06), m["rust"])
+        b.box((0, y, DZT + 0.03), (0.5, 0.07, 0.06), m["paint2"])
     for y in (DY0 - 0.24, DY1 + 0.26):  # straps
         b.cyl(V((0, y - 0.02, zc)), V((0, y + 0.02, zc)), R + 0.006, m["galv"], segs=S(24, q, 10), caps=False)
     top = V((0, DYM + 0.1, zc + R))
@@ -2225,7 +2272,7 @@ def water_tank(b, k, q):
     for sx in (-1, 1):  # side lockers
         c = V((sx * 0.66, DYM, DZT + 0.14))
         b.box(c, (0.32, DL - 0.16, 0.28), m["olive"])
-        b.box(c + V((sx * 0.162, 0, 0.1)), (0.006, DL - 0.2, 0.02), m["rust"])
+        b.box(c + V((sx * 0.162, 0, 0.1)), (0.006, DL - 0.2, 0.02), m["paint2"])
         if q >= 0.5:
             for y in (DYM - 0.2, DYM + 0.2):
                 b.box(c + V((sx * 0.165, y - DYM, 0.06)), (0.008, 0.04, 0.05), m["galv"])
@@ -2297,23 +2344,23 @@ def low_tray(b, k, q):
     ty0, ty1, tw, zf = -0.50, -1.68, 0.57, 0.272  # front / back y, half width, floor underside (frame top .26)
     tl, tm, H = ty0 - ty1, (ty0 + ty1) / 2, 0.24
     for y in (ty0 - 0.08, tm, ty1 + 0.1):  # bearers across the frame
-        b.box((0, y, zf - 0.006), (2 * tw - 0.02, 0.06, 0.012), m["rust"])
+        b.box((0, y, zf - 0.006), (2 * tw - 0.02, 0.06, 0.012), m["paint2"])
         bolts(b, k, q, [V((sx * 0.49, y + dy, zf)) for sx in (-1, 1) for dy in (-0.018, 0.018)], (0, 0, 1))
     zt = zf + 0.03
-    b.box((0, tm, zf + 0.015), (2 * tw, tl, 0.03), m["rust"])
+    b.box((0, tm, zf + 0.015), (2 * tw, tl, 0.03), m["paint2"])
     if q >= 0.5:
         for i in range(7):  # floor runners
             b.box((-tw + 0.08 + (2 * tw - 0.16) * i / 6, tm, zt + 0.006), (0.03, tl - 0.04, 0.012), m["galv"])
     for sx in (-1, 1):
         side_x = sx * (tw - 0.01)
-        b.plate([(-tl / 2, 0), (tl / 2, 0), (tl / 2, H), (-tl / 2, H)], V((side_x, tm, zt)), V((0, sx, 0)), V((0, 0, 1)), 0.02, m["rust"])
+        b.plate([(-tl / 2, 0), (tl / 2, 0), (tl / 2, H), (-tl / 2, H)], V((side_x, tm, zt)), V((0, sx, 0)), V((0, 0, 1)), 0.02, m["paint2"])
         b.tube([V((side_x, ty0, zt + H + 0.012)), V((side_x, ty1, zt + H + 0.012))], 0.015, m["galv"], segs=S(8, q, 5))
         for y in [ty0 - 0.02 - (tl - 0.04) * i / 4 for i in range(5)]:  # ribs
-            b.box((sx * (tw + 0.008), y, zt + H / 2), (0.018, 0.04, H), m["rust"])
-    b.plate([(-tw, 0), (tw, 0), (tw, H + 0.12), (-tw, H + 0.12)], V((0, ty0 - 0.01, zt)), V((-1, 0, 0)), V((0, 0, 1)), 0.02, m["rust"])
+            b.box((sx * (tw + 0.008), y, zt + H / 2), (0.018, 0.04, H), m["paint2"])
+    b.plate([(-tw, 0), (tw, 0), (tw, H + 0.12), (-tw, H + 0.12)], V((0, ty0 - 0.01, zt)), V((-1, 0, 0)), V((0, 0, 1)), 0.02, m["paint2"])
     b.tube([V((-tw, ty0 - 0.01, zt + H + 0.13)), V((tw, ty0 - 0.01, zt + H + 0.13))], 0.015, m["galv"], segs=S(8, q, 5))
     b.plate([(-tw + 0.02, 0), (tw - 0.02, 0), (tw - 0.02, H), (-tw + 0.02, H)], V((0, ty1 + 0.01, zt)), V((1, 0, 0)), V((0, 0, 1)), 0.02,
-            m["rust"])
+            m["paint2"])
     for sx in (-1, 1):
         lamp(b, k, q, V((sx * 0.42, ty1 - 0.012, zt + 0.1)), (0, -1, 0), 0.03, 0.025, "red", 3 if sx < 0 else 4, housing="rubber")
         if q >= 0.5:  # tailgate chains
@@ -2327,12 +2374,12 @@ def spare_mount(b, k, q):
     """the fifth wheel swapped for a spare lying on a plate on its mounting angles, clamped down through the hub."""
     m = k.m
     zf = frame_top(k, -1.0)
-    b.box((0, -1.0, zf + 0.006), (0.98, 0.72, 0.012), m["rust"])
+    b.box((0, -1.0, zf + 0.006), (0.98, 0.72, 0.012), m["paint2"])
     bolts(b, k, q, [V((sx * 0.45, y, zf + 0.012)) for sx in (-1, 1) for y in (-0.7, -1.0, -1.3)], (0, 0, 1))
     c = V((0, -1.0, zf + 0.012 + 0.12))
     tyre(b, k, q, c, (0, 0, 1), r=0.45, w=0.24, rim=0.27)
     b.cyl(c - V((0, 0, 0.12)), c + V((0, 0, 0.2)), 0.025, m["galv"], segs=S(10, q, 6))
-    b.bar(c + V((-0.3, 0, 0.14)), c + V((0.3, 0, 0.14)), 0.05, 0.012, m["rust"])
+    b.bar(c + V((-0.3, 0, 0.14)), c + V((0.3, 0, 0.14)), 0.05, 0.012, m["paint2"])
     b.cyl(c + V((0, 0, 0.15)), c + V((0, 0, 0.19)), 0.04, m["galv"], segs=6)
 
 
@@ -2347,6 +2394,7 @@ def no_fifth(b, k, q):
 # (id, slot, slot label, shop label, attach bone, part, extras). extras: off = stock bones hidden (turnOffBones),
 # links = rows (slot None) fitted with it, base = (stock part, face filter) the part starts from.
 BED_OFF = {"off": ["misc_h", "misc_i", "misc_j", "misc_k"]}  # cab guard, cans, tools, fifth wheel
+ROOF_OFF = {"off": ["misc_l", "misc_m"]}  # a rack sits low on the roof: the horns and cab lights come off
 MISFIT = ("bonnet_misfit", lambda mat, c: True)
 NO_HORNS = ("skull", lambda mat, c: not mat.startswith("goat_skull_1"))
 ALL_SKULL = ("skull", lambda mat, c: True)
@@ -2368,7 +2416,7 @@ CATALOGUE = [
     ("trumpet", "VMT_EXHAUST", "Stacks", "Trumpet Stacks", "chassis", stacks_trumpet, {"off": ["misc_f"]}),
     ("novisor", "VMT_SPOILER", "Sunshade", "No Sunshade", "chassis", visor_none, {"off": ["misc_g"]}),
     ("shortpeak", "VMT_SPOILER", "Sunshade", "Short Peak", "chassis", sunshade(0.12), {"off": ["misc_g"]}),
-    ("longpeak", "VMT_SPOILER", "Sunshade", "Long Rusty Peak", "chassis", sunshade(0.36, "rust"), {"off": ["misc_g"]}),
+    ("longpeak", "VMT_SPOILER", "Sunshade", "Long Peak", "chassis", sunshade(0.36, "paint2"), {"off": ["misc_g"]}),
     ("louvred", "VMT_SPOILER", "Sunshade", "Louvred Visor", "chassis", louvred, {"off": ["misc_g"]}),
     ("meshvisor", "VMT_SPOILER", "Sunshade", "Mesh Visor", "chassis", mesh_visor, {"off": ["misc_g"]}),
     ("awning", "VMT_SPOILER", "Sunshade", "Canvas Awning", "chassis", canvas_awning, {"off": ["misc_g"]}),
@@ -2387,9 +2435,9 @@ CATALOGUE = [
     ("pickshovel", "VMT_CHASSIS2", "Tools", "Pick + Shovel", "chassis", tools_pick, {"off": ["misc_j"]}),
     ("ladders", "VMT_CHASSIS2", "Tools", "Sand Ladders", "chassis", tools_ladders, {"off": ["misc_j"]}),
     ("hilift", "VMT_CHASSIS2", "Tools", "Hi-Lift Jack + Shovel", "chassis", tools_hilift, {"off": ["misc_j"]}),
-    ("basket", "VMT_ROOF", "Roof", "Roof Basket", "chassis", roof_basket),
-    ("basketspare", "VMT_ROOF", "Roof", "Basket + Spare", "chassis", roof_spare),
-    ("searchlights", "VMT_ROOF", "Roof", "Searchlight Bar", "chassis", roof_searchlights),
+    ("basket", "VMT_ROOF", "Roof", "Roof Basket", "chassis", roof_basket, ROOF_OFF),
+    ("basketspare", "VMT_ROOF", "Roof", "Basket + Spare", "chassis", roof_spare, ROOF_OFF),
+    ("searchlights", "VMT_ROOF", "Roof", "Searchlight Bar", "chassis", roof_searchlights, ROOF_OFF),
     ("saddletanks", "VMT_SKIRT", "Sides", "Saddle Tanks", "chassis", saddle_tanks),
     ("sliders", "VMT_SKIRT", "Sides", "Rock Sliders", "chassis", rock_sliders),
     ("runboards", "VMT_SKIRT", "Sides", "Plank Running Boards", "chassis", running_boards),
@@ -2410,16 +2458,16 @@ CATALOGUE = [
     ("nomarkers", "VMT_WING_L", "Cab Lights", "Cab Lights Removed", "chassis", markers_none, {"off": ["misc_m"]}),
     ("bullets", "VMT_WING_L", "Cab Lights", "Bullet Markers", "chassis", markers_bullet, {"off": ["misc_m"]}),
     ("beacon", "VMT_WING_L", "Cab Lights", "Amber Beacon", "chassis", markers_beacon, {"off": ["misc_m"]}),
-    ("pushbar", "VMT_BUMPER_F", "Front Bar", "Push Bar", "chassis", push_bar),
+    ("pushbar", "VMT_BUMPER_F", "Front Bar", "Push Bar", "chassis", push_bar, {"off": ["misc_q"]}),
     ("bentgrille", "VMT_ENGINEBAY3", "Grille", "Bent Grille", "chassis", as_is,
      {"off": ["misc_s"], "base": ("bentgrille", lambda mat, c: True), "links": ["shellworn", "lampworn"]}),
     ("shellworn", None, None, None, "chassis", as_is, {"base": ("shellworn", lambda mat, c: True)}),  # the patched shell
     ("lampworn", None, None, None, "chassis", as_is, {"base": ("lampworn", lambda mat, c: True)}),  # its crumpled lamp rims
     ("tankbumper", "VMT_BUMPER_F", "Front Bar", "Tank Bumper", "chassis", as_is,
      {"off": ["misc_q"], "base": ("tank", lambda mat, c: True)}),
-    ("cowcatcher", "VMT_BUMPER_F", "Front Bar", "Cow Catcher", "chassis", cow_catcher),
+    ("cowcatcher", "VMT_BUMPER_F", "Front Bar", "Cow Catcher", "chassis", cow_catcher, {"off": ["misc_q"]}),
     ("winchbumper", "VMT_BUMPER_F", "Front Bar", "Winch Bumper", "chassis", winch_bumper, {"off": ["misc_q"]}),
-    ("misfit", "VMT_BONNET", "Hood", "Misfit Rusty Hood", "bonnet", as_is, {"off": ["bonnet"], "base": MISFIT}),
+    ("misfit", "VMT_BONNET", "Hood", "Misfit Hood", "bonnet", as_is, {"off": ["bonnet"], "base": MISFIT}),
     ("nofenders", "VMT_WING_R", "Front Fenders", "Fenders Removed", "chassis", fenders_none, {"off": ["misc_n"]}),
     ("bobbed", "VMT_WING_R", "Front Fenders", "Bobbed Fenders", "chassis", fenders_bobbed, {"off": ["misc_n"]}),
     ("tubefenders", "VMT_WING_R", "Front Fenders", "Tube Fenders", "chassis", fenders_tube, {"off": ["misc_n"]}),

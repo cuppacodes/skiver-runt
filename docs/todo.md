@@ -4,6 +4,27 @@ Running list (newest asks at the top of "Next"). Done items move to the bottom.
 
 ## Next
 
+- (2026-12-14, user in game) Now, in this order:
+  - [x] No baked rust/wear on any part: rust material -> second paint colour (secondary layer), worn paints/chrome
+        and the rusty atlas cleaned, generated textures clean; wear only from the liveries. Skills updated.
+  - [x] Front Bar: Push Bar and Cow Catcher hide the stock bumper (misc_q) and carry their own steel beam.
+  - [x] Cab Lights Removed: no black grommets. Horns Removed: no black pads (both: painted plugs).
+  - [x] Roof mods (basket, basket + spare, searchlights) sit low on the roof and take the horns and cab lights off.
+  - [x] Blocky front: the bumper's flat-cut ends and coarse rolled edges, the flat splash panels under the lamps.
+        LOD budgets +10% (33k / 22k / 8.8k / 4.29k).
+  - [x] Extras did nothing: the base model's extra_1 / extra_ten / extra_11 / extra_12 bones carry no parts. Drop them
+        (rig.drop_dead_extras); real extras only if the user wants some.
+  - [x] Clean the cab: the mottled leather-graded dash top (read as rust) -> dash colour. The door cards keep the brown
+        leather grade (tools/textures.py RESTYLE, tears squashed to scuffs).
+  - [x] Build, install, restart, broadcast; README previews (shots.py); commit.
+  - [ ] Livery on mod parts: check in game that Rust Bucket also rusts the second-paint mod parts (separate yfts).
+  - [ ] Stock engine (Detroit 6-71, parts/engines/detroit_6071.py): looks plain and boring, needs a big detail pass.
+        In progress (background agent): VERY HIGH level (q=2.0) for the _hi file, HIGH <= 4k; then mods.py/rig.py
+        must keep that level for VH instead of copying HIGH.
+  - [ ] More grilles (Grille slot has only the Bent Grille): several factory-style and period options.
+  - [ ] All rear decks: big quality pass (they look poor). Gin-Pole Tow Rig: a working tow rig (rope + hook physics,
+        client script: rope from the pole head, hook attaches to a vehicle, winch in/out).
+
 - Detroit engine sound in game (client check): loudness against the Phantom's (MasterVolume 700, loops at -600),
   the rpm crossfade between the low and high loops, idle. Tune runt_game.dat151.xml if it is off.
 - In-game check on a client (only once the user says client testing is OK): every mod slot in a mod shop,

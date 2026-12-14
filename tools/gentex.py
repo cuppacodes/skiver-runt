@@ -1,18 +1,18 @@
-"""Generated textures for runt's new parts (lamps, brackets, plates and mod parts).
+"""Generated textures for runt's new parts (lamps, brackets, plates and mod parts). All clean: rust, grime and chips
+come only from the liveries (runt_sign_N over the paint), so the parts stay reusable.
 
 Each entry of TEXTURES makes one PIL image; tools/textures.py writes them as DDS into build/textures with the shipped
 ones. Materials (all tileable, 1 UV unit = 1 m on the parts unless noted):
   runt_lamps      256x64: lens cells red | amber | clear | smoked (UV atlas, see LENS_CELLS)
-  runt_rust       rusty bare steel: dark mill scale, orange rust blooms, bright scrapes   (+ _n, _s)
-  runt_galv       galvanised steel: spangled grey with white oxide and rust spots          (+ _n, _s)
+  runt_galv       galvanised steel: spangled grey with a light white bloom                 (+ _n, _s)
   runt_rubber     worn black rubber / conveyor belting                                     (+ _n, _s)
   runt_wood       sun-greyed planks along U                                                (+ _n, _s)
   runt_canvas     faded olive tarp weave with stains                                       (+ _n, _s)
   runt_horn       keratin: growth rings across V (tube V runs along the horn), dark with pale streaks (+ _n, _s)
   runt_mesh       expanded-metal diamonds, RGBA (alpha = holes) for vehicle_cutout             (+ _n, _s)
-  runt_olive      army-olive paint on steel, chipped to rust at the edges of the chips       (+ _n, _s)
-  runt_red        faded red paint, chipped (fuel cans, extinguishers)                       (+ _n, _s)
-  runt_blue       faded blue paint, chipped (water cans)                                    (+ _n, _s)
+  runt_olive      army-olive enamel, fresh                                                   (+ _n, _s)
+  runt_red        red enamel, fresh (fuel cans, extinguishers)                              (+ _n, _s)
+  runt_blue       blue enamel, fresh (water cans)                                           (+ _n, _s)
   runt_engine     GM Diesel green enamel, fresh (the factory Detroit 6-71)                   (+ _n, _s)
   runt_tyre       tread blocks along U (round the tyre), plain sidewall band at V 0.5..1  (+ _n, _s)
   runt_wrap       exhaust heat wrap: tan woven glass fibre in a diagonal spiral, sooty     (+ _n, _s)
@@ -83,30 +83,14 @@ def lamps():
     return _img(rgb)
 
 
-def rust_set(size=512):
-    hgt = _noise(size, 4, 6, seed=11)
-    blooms = _noise(size, 3, 5, seed=12)
-    pits = _noise(size, 32, 2, seed=13)
-    scrape = (_noise(size, 18, 3, seed=14) > 0.72).astype(float)
-    rust = np.clip((blooms - 0.42) * 4, 0, 1)
-    steel = np.array([58, 56, 54]) * (0.8 + 0.4 * hgt[..., None])
-    orange = np.array([122, 58, 26]) * (0.75 + 0.5 * pits[..., None])
-    rgb = steel * (1 - rust[..., None]) + orange * rust[..., None]
-    rgb = rgb * (1 - 0.6 * scrape[..., None]) + np.array([150, 146, 140]) * 0.6 * scrape[..., None]
-    return {"runt_rust": _img(rgb), "runt_rust_n": _normal(hgt * 0.6 + pits * rust * 0.8),
-            "runt_rust_s": _spec(0.35 * (1 - rust) + 0.6 * scrape)}
-
-
 def galv_set(size=512):
     spangle = _noise(size, 24, 2, seed=21)
     oxide = np.clip((_noise(size, 5, 5, seed=22) - 0.55) * 3, 0, 1)
-    spots = np.clip((_noise(size, 9, 4, seed=23) - 0.68) * 5, 0, 1)
     g = 150 + 40 * spangle
     rgb = np.dstack((g, g + 2, g + 6))
     rgb = rgb * (1 - oxide[..., None] * 0.5) + np.array([205, 205, 198]) * oxide[..., None] * 0.5
-    rgb = rgb * (1 - spots[..., None]) + np.array([118, 62, 30]) * spots[..., None]
-    return {"runt_galv": _img(rgb), "runt_galv_n": _normal(spangle * 0.3 + spots * 0.5),
-            "runt_galv_s": _spec(0.55 - 0.35 * oxide - 0.4 * spots)}
+    return {"runt_galv": _img(rgb), "runt_galv_n": _normal(spangle * 0.3),
+            "runt_galv_s": _spec(0.55 - 0.35 * oxide)}
 
 
 def rubber_set(size=256):
@@ -157,30 +141,19 @@ def mesh_set(size=512):
     du, dv = (x * 12) % 1, (y * 24 + 0.5 * ((x * 12).astype(int) % 2)) % 1
     d = np.abs(du - 0.5) * 2 + np.abs(dv - 0.5) * 2  # diamond distance, 1 = cell edge
     strand = np.clip((d - 0.80) * 12, 0, 1)
-    rust = np.clip((_noise(size, 5, 4, seed=71) - 0.5) * 3, 0, 1)
     g = 120 + 50 * _noise(size, 30, 2, seed=72)
-    rgb = np.dstack((g, g, g + 4)) * (1 - rust[..., None] * 0.7) + np.array([110, 56, 28]) * rust[..., None] * 0.7
+    rgb = np.dstack((g, g, g + 4))
     a = (strand > 0.5) * 255
     im = Image.fromarray(np.dstack((np.clip(rgb, 0, 255), a)).astype(np.uint8), "RGBA")
-    return {"runt_mesh": im, "runt_mesh_n": _normal(strand * 0.6), "runt_mesh_s": _spec(0.3 * (1 - rust) * strand)}
+    return {"runt_mesh": im, "runt_mesh_n": _normal(strand * 0.6), "runt_mesh_s": _spec(0.3 * strand)}
 
 
-def paint_set(name, colour, size=512, seed=80, wear=1.0):
-    """old enamel on steel: colour with fade and dirt, chips showing primer-grey then rust, fine scratches.
-    wear 0: fresh enamel (no chips or scratches, a little fade and grime)."""
+def paint_set(name, colour, size=512, seed=80):
+    """fresh enamel on steel: the colour with a little fade and grime (chips and rust are the liveries' job)."""
     fade = _noise(size, 3, 5, seed=seed)
-    chips_n = _noise(size, 14, 4, seed=seed + 1)
-    chips = np.clip((chips_n - 0.70) * 14, 0, 1) * wear
-    halo = (np.clip((chips_n - 0.64) * 14, 0, 1) - chips) * wear  # primer ring round each chip
-    scratch = (_noise(size, 60, 2, seed=seed + 2) > 0.78).astype(float) * 0.5 * wear
     grime = _noise(size, 6, 4, seed=seed + 3)
-    paint = np.array(colour, float) * (0.72 + 0.4 * fade[..., None]) * (0.85 + 0.15 * grime[..., None])
-    rust = np.array([96, 50, 26]) * (0.8 + 0.4 * _noise(size, 20, 3, seed=seed + 4)[..., None])
-    rgb = paint * (1 - halo[..., None] * 0.6) + np.array([120, 118, 112]) * halo[..., None] * 0.6
-    rgb = rgb * (1 - chips[..., None]) + rust * chips[..., None]
-    rgb = rgb * (1 - scratch[..., None] * 0.35) + np.array([150, 146, 138]) * scratch[..., None] * 0.35
-    return {name: _img(rgb), name + "_n": _normal(-chips * 0.5 + fade * 0.1),
-            name + "_s": _spec(0.35 * (1 - chips) * (0.6 + 0.4 * fade) + 0.2 * scratch)}
+    rgb = np.array(colour, float) * (0.72 + 0.4 * fade[..., None]) * (0.85 + 0.15 * grime[..., None])
+    return {name: _img(rgb), name + "_n": _normal(fade * 0.1), name + "_s": _spec(0.35 * (0.6 + 0.4 * fade))}
 
 
 def tyre_set(size=256):
@@ -364,7 +337,7 @@ def build():
     out.update(paint_set("runt_olive", (78, 84, 52), seed=80))
     out.update(paint_set("runt_red", (150, 34, 26), seed=85))
     out.update(paint_set("runt_blue", (44, 70, 96), seed=88))
-    out.update(paint_set("runt_engine", (50, 88, 60), seed=91, wear=0.0))
-    for f in (rust_set, galv_set, rubber_set, wood_set, canvas_set, horn_set, mesh_set, tyre_set, wrap_set):
+    out.update(paint_set("runt_engine", (50, 88, 60), seed=91))
+    for f in (galv_set, rubber_set, wood_set, canvas_set, horn_set, mesh_set, tyre_set, wrap_set):
         out.update(f())
     return out
