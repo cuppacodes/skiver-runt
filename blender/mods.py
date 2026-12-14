@@ -2158,15 +2158,27 @@ def bed_base(b, k, q):
         b.box((0, DY0 - 0.06 - (DL - 0.12) * i / (n - 1), DZ - 0.03), (2 * DW - 0.04, 0.05, 0.06), m["paint2"])
 
 
+ALONG = Matrix.Rotation(math.pi / 2, 4, "Z")  # a box's local x along y: its faces' U runs along the piece (wood grain)
+UPRIGHT = Matrix.Rotation(math.pi / 2, 4, "Y")  # local x along z: U up a stake
+
+
 def deck(b, k, q, mat="paint2", planks=0):
+    """planks laid with the grain along them on steel skid strips, or a steel floor with pressed ribs, bolted down
+    over the cross-members."""
     m = k.m
     if planks:
         n = S(planks, q, 4)
         w = 2 * DW / n
         for i in range(n):
-            b.box((-DW + w * (i + 0.5), DYM, DZ + DT / 2), (w - 0.008, DL, DT), m[mat])
+            b.box((-DW + w * (i + 0.5), DYM, DZ + DT / 2), (DL, w - 0.008, DT), m[mat], rot=ALONG)
+        if q >= 0.5:
+            for x in (-0.62, -0.21, 0.21, 0.62):
+                b.box((x, DYM, DZT + 0.003), (0.03, DL - 0.02, 0.006), m["galv"])
     else:
         b.box((0, DYM, DZ + DT / 2), (2 * DW, DL, DT), m[mat])
+        if q >= 0.5:
+            for x in (-0.80, -0.525, -0.175, 0.175, 0.525, 0.80):
+                b.box((x, DYM, DZT + 0.004), (0.035, DL - 0.06, 0.008), m[mat])
         n = S(5, q, 3)
         for i in range(n):  # bolt rows over the cross-members
             y = DY0 - 0.06 - (DL - 0.12) * i / (n - 1)
@@ -2174,14 +2186,39 @@ def deck(b, k, q, mat="paint2", planks=0):
 
 
 def edge_rails(b, k, q, mat="paint2", h=0.06, pockets=()):
+    """channel rub rails round the deck (web and two flanges turned in), stake pockets, red reflectors at the back."""
     m = k.m
     zc = DZT - h / 2 + 0.008
     for sx in (-1, 1):
-        b.box((sx * (DW + 0.01), DYM, zc), (0.02, DL + 0.04, h), m[mat])
+        b.box((sx * (DW + 0.014), DYM, zc), (0.012, DL + 0.044, h), m[mat])
+        for z in (zc + h / 2 - 0.004, zc - h / 2 + 0.004):
+            b.box((sx * (DW + 0.003), DYM, z), (0.034, DL + 0.044, 0.008), m[mat])
         for y in pockets:  # stake pockets
             b.box((sx * (DW + 0.035), y, zc - 0.005), (0.03, 0.06, h + 0.01), m[mat], skip=("+z", "-z"))
-    for y in (DY0 + 0.01, DY1 - 0.01):
-        b.box((0, y, zc), (2 * DW + 0.04, 0.02, h), m[mat])
+    for y, sy in ((DY0 + 0.014, 1), (DY1 - 0.014, -1)):
+        b.box((0, y, zc), (2 * DW + 0.044, 0.012, h), m[mat])
+        for z in (zc + h / 2 - 0.004, zc - h / 2 + 0.004):
+            b.box((0, y - sy * 0.011, z), (2 * DW + 0.02, 0.034, 0.008), m[mat])
+    if q >= 0.5:
+        for sx in (-1, 1):
+            lamp(b, k, q, V((sx * 0.58, DY1 - 0.021, zc)), (0, -1, 0), min(0.022, h / 2 - 0.006), 0.008, "red", 0)
+
+
+def toolboxes(b, k, q, mat="paint2"):
+    """steel lockers hung under the deck's back corners, behind the fenders: a drop-down door on the outer face with a
+    piano hinge along its foot and a T-handle."""
+    m = k.m
+    y0, y1, x0, x1, z0, z1 = -1.46, -1.72, 0.58, 0.84, 0.14, DZ - 0.06
+    for sx in (-1, 1):
+        c = V((sx * (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
+        b.box(c, (x1 - x0, y0 - y1, z1 - z0), m[mat])
+        xo = sx * (x1 + 0.003)
+        b.box((xo, c.y, c.z + 0.01), (0.006, y0 - y1 - 0.04, z1 - z0 - 0.06), m[mat])  # the door, standing proud
+        if q >= 0.5:
+            b.cyl((xo, y0 - 0.025, z0 + 0.02), (xo, y1 + 0.025, z0 + 0.02), 0.007, m["galv"], segs=6)
+            h = V((xo + sx * 0.003, c.y, z1 - 0.06))
+            b.cyl(h, h + V((sx * 0.025, 0, 0)), 0.006, m["galv"], segs=6)
+            b.cyl(h + V((sx * 0.025, -0.035, 0)), h + V((sx * 0.025, 0.035, 0)), 0.008, m["chrome"], segs=S(8, q, 6))
 
 
 WY, WZ, FR = -0.887, -0.211, 0.72  # rear axle y and z; fender arc radius (tyre .47 + .25 for travel)
@@ -2222,14 +2259,14 @@ def stake_bed(b, k, q):
     H = 0.44
     for sx in (-1, 1):
         for y in ys:
-            b.box((sx * (DW + 0.035), y, DZT + H / 2 - 0.04), (0.026, 0.045, H + 0.08), m["wood"])
+            b.box((sx * (DW + 0.035), y, DZT + H / 2 - 0.04), (H + 0.08, 0.045, 0.026), m["wood"], rot=UPRIGHT)
         for zb in (0.09, 0.22, 0.35):
-            b.box((sx * (DW + 0.006), DYM, DZT + zb), (0.02, DL + 0.03, 0.085), m["wood"])
+            b.box((sx * (DW + 0.006), DYM, DZT + zb), (DL + 0.03, 0.02, 0.085), m["wood"], rot=ALONG)
         if q >= 0.5:  # steel corner straps
             for y in (ys[0], ys[-1]):
                 b.box((sx * (DW + 0.05), y, DZT + 0.3), (0.006, 0.05, 0.4), m["paint2"])
     for x in (-0.45, 0.0, 0.45):
-        b.box((x, DY0 + 0.035, DZT + (H + 0.1) / 2 - 0.04), (0.045, 0.026, H + 0.18), m["wood"])
+        b.box((x, DY0 + 0.035, DZT + (H + 0.1) / 2 - 0.04), (H + 0.18, 0.026, 0.045), m["wood"], rot=UPRIGHT)
     for zb in (0.09, 0.22, 0.35, 0.48):
         b.box((0, DY0 + 0.012, DZT + zb), (2 * DW + 0.02, 0.02, 0.085), m["wood"])
     if q >= 0.5:  # chain across the open back
@@ -2241,19 +2278,25 @@ def stake_bed(b, k, q):
 
 
 def flatbed(b, k, q):
-    """steel flatbed: bolted deck plate, rope hooks along the rails, headboard with a mesh window guard."""
+    """steel flatbed: ribbed steel floor, channel rails with stake pockets and rope hooks, a ladder headboard (tube
+    frame, bars and a mesh window guard), lockers under the back corners."""
     m = k.m
     bed_base(b, k, q)
     deck(b, k, q, "paint2")
-    edge_rails(b, k, q, "galv", h=0.07)
+    edge_rails(b, k, q, "galv", h=0.07, pockets=[DY0 - 0.1 - (DL - 0.2) * i / 3 for i in range(4)])
     fenders(b, k, q)
     bed_lamps(b, k, q)
+    toolboxes(b, k, q)
     sg = S(10, q, 5)
     y = DY0 + 0.03
     b.tube(bend([V((-0.82, y, DZT)), V((-0.82, y, 1.05)), V((0.82, y, 1.05)), V((0.82, y, DZT))], 0.08, S(5, q, 2)), 0.022, m["paint2"], segs=sg)
     b.tube([V((-0.82, y, 0.72)), V((0.82, y, 0.72))], 0.018, m["paint2"], segs=sg)
-    b.sheet([[V((x, y, 1.03)), V((x, y, 0.74))] for x in (-0.8, 0.8)], (0, 0.002, 0), m["mesh"], m["mesh"], edges=False)
+    for x in (-0.54, -0.27, 0.0, 0.27, 0.54):
+        b.cyl((x, y, 0.72), (x, y, 1.05), 0.011, m["paint2"], segs=S(8, q, 5), caps=False)
+    b.sheet([[V((x, y - 0.004, 1.03)), V((x, y - 0.004, 0.74))] for x in (-0.8, 0.8)], (0, 0.002, 0), m["mesh"], m["mesh"], edges=False)
     b.box((0, y, DZT + 0.09), (1.64, 0.02, 0.18), m["paint2"])
+    for x in (-0.6, 0.0, 0.6):  # pressed ribs on the headboard's foot
+        b.box((x, y - 0.012, DZT + 0.09), (0.04, 0.006, 0.15), m["paint2"])
     if q >= 0.5:
         for sx in (-1, 1):
             for yy in [DY0 - 0.1 - 0.2 * i for i in range(6)]:
@@ -2280,9 +2323,15 @@ def dropside(b, k, q):
     deck(b, k, q, "paint2")
     fenders(b, k, q, "paint")
     bed_lamps(b, k, q)
+    toolboxes(b, k, q)
     for sx in (-1, 1):
         side_panel(b, k, q, sx, H, "paint")
-        b.bar((sx * (DW + 0.022), DY0 - 0.04, DZT + H * 0.5), (sx * (DW + 0.022), DY1 + 0.04, DZT + H * 0.5), 0.03, 0.006, m["paint"], up=(sx, 0, 0))
+        for zr in ((0.3, 0.7) if q >= 0.5 else (0.5,)):  # pressed ribs along the panel
+            b.bar((sx * (DW + 0.022), DY0 - 0.06, DZT + H * zr), (sx * (DW + 0.022), DY1 + 0.06, DZT + H * zr), 0.03, 0.006, m["paint"],
+                  up=(sx, 0, 0))
+        if q >= 0.5:
+            for y in (DY0 - DL / 3, DY0 - 2 * DL / 3):  # and two upright
+                b.bar((sx * (DW + 0.023), y, DZT + 0.03), (sx * (DW + 0.023), y, DZT + H - 0.03), 0.03, 0.004, m["paint"], up=(sx, 0, 0))
         b.tube([V((sx * (DW + 0.01), DY0, DZT + H + 0.01)), V((sx * (DW + 0.01), DY1, DZT + H + 0.01))], 0.014, m["galv"], segs=S(8, q, 5))
         for y in (DY0 + 0.0, DY1 - 0.0):
             b.box((sx * (DW + 0.01), y, DZT + H / 2 + 0.02), (0.045, 0.045, H + 0.08), m["paint2"])
@@ -2351,45 +2400,82 @@ def scrap_bed(b, k, q):
     b.box((0.45, DYM + 0.29, DZT + 0.27), (0.31, 0.27, 0.02), m["wood"])
 
 
+TOW_SHEAVE = V((0.0, -2.10, 1.45))  # where the live rope leaves the sheave's back: SHEAVE in resource/runt/tow.lua
+
+
 def tow_rig(b, k, q):
-    """DIY gin-pole wrecker: short steel deck, A-frame leaning over the back, stays to the front corners, winch drum,
-    cable over a sheave to a hook block with a chain, amber beacon on top."""
+    """gin-pole wrecker: an A-frame of box section leaning over the back on pinned feet, back-stays with turnbuckles
+    to the front corners, a sheave block at the head, a geared winch on the deck feeding cable over the sheave. The hook
+    and the rope below the sheave are live (resource/runt/tow.lua). Lockers under the deck, a tow bar and wheel chocks
+    stowed on it, an amber beacon on the head."""
     m = k.m
     bed_base(b, k, q)
     deck(b, k, q, "paint2")
     edge_rails(b, k, q, h=0.05)
-    fenders(b, k, q, "red")
+    fenders(b, k, q)
     bed_lamps(b, k, q)
-    sg = S(12, q, 6)
-    apex = V((0, DY1 - 0.32, 1.52))
+    toolboxes(b, k, q)
+    r = 0.075
+    apex = TOW_SHEAVE + V((0, r, 0))
+    sg = S(16, q, 8)
+    lo = []
+    for sx in (-1, 1):  # legs on pinned feet, braced across
+        foot = V((sx * 0.62, DY1 + 0.14, DZT + 0.05))
+        top = apex + V((sx * 0.07, 0.03, -0.05))
+        b.bar(foot, top, 0.075, 0.05, m["paint2"], up=(sx, 0, 0))
+        lo.append(foot.lerp(top, 0.48))
+        for dx in (-0.035, 0.035):
+            b.plate([(-0.05, 0), (0.05, 0), (0.03, 0.07), (-0.03, 0.07)], foot + V((dx, 0, -0.05)), V((0, 1, 0)), V((0, 0, 1)), 0.008,
+                    m["paint2"])
+        b.cyl(foot - V((0.05, 0, 0)), foot + V((0.05, 0, 0)), 0.014, m["galv"], segs=S(8, q, 6))
+        foot_plate(b, k, q, sx * 0.62, DY1 + 0.14, DZT, 0.12, 0.12)
+        b.tube([apex + V((sx * 0.06, 0.04, 0.0)), V((sx * 0.78, DY0 - 0.06, DZT + 0.02))], 0.012, m["galv"], segs=S(8, q, 5))
+        mid = apex.lerp(V((sx * 0.78, DY0 - 0.06, DZT)), 0.55) + V((sx * 0.03, 0, 0))
+        b.cyl(mid - (apex - mid).normalized() * 0.07, mid + (apex - mid).normalized() * 0.07, 0.02, m["galv"], segs=S(8, q, 6))
+        foot_plate(b, k, q, sx * 0.78, DY0 - 0.06, DZT, 0.08, 0.08)
+    b.bar(lo[0], lo[1], 0.05, 0.04, m["paint2"], up=(0, 1, 0))
+    # sheave block: cheeks either side of a grooved wheel on a pin
     for sx in (-1, 1):
-        foot = V((sx * 0.62, DY1 + 0.12, DZT))
-        b.tube([foot, apex + V((sx * 0.06, 0, -0.02))], 0.028, m["red"], segs=sg)
-        foot_plate(b, k, q, sx * 0.62, DY1 + 0.12, DZT, 0.1, 0.1)
-        b.tube([apex + V((sx * 0.05, 0.02, 0.0)), V((sx * 0.78, DY0 - 0.06, DZT))], 0.012, m["galv"], segs=S(8, q, 5))
-        foot_plate(b, k, q, sx * 0.78, DY0 - 0.06, DZT, 0.07, 0.07)
-    b.tube([V((-0.5, DY1 + 0.12 + 0.18, DZT + 0.32)), V((0.5, DY1 + 0.12 + 0.18, DZT + 0.32))], 0.02, m["red"], segs=sg)
-    b.cyl(apex - V((0.09, 0, 0)), apex + V((0.09, 0, 0)), 0.06, m["galv"], segs=S(16, q, 8))  # sheave
+        cheek = [(0.11 * math.cos(t), 0.11 * math.sin(t)) for t in (2 * math.pi * i / S(16, q, 8) for i in range(S(16, q, 8)))]
+        b.plate(cheek, apex + V((sx * 0.04, 0, 0)), V((0, 1, 0)), V((0, 0, 1)), 0.01, m["paint2"])
+    b.cyl(apex - V((0.028, 0, 0)), apex - V((0.012, 0, 0)), r, m["galv"], segs=sg)
+    b.cyl(apex - V((0.012, 0, 0)), apex + V((0.012, 0, 0)), r - 0.012, m["galv"], segs=sg)
+    b.cyl(apex + V((0.012, 0, 0)), apex + V((0.028, 0, 0)), r, m["galv"], segs=sg)
+    b.cyl(apex - V((0.06, 0, 0)), apex + V((0.06, 0, 0)), 0.014, m["galv"], segs=S(8, q, 6))
+    # winch: drum between side frames, cable wound on, gear guard, crank
+    wd, rd = V((0, DY0 - 0.26, DZT + 0.16)), 0.075
     for sx in (-1, 1):
-        b.plate([(-0.08, -0.08), (0.08, -0.08), (0.08, 0.08), (-0.08, 0.08)], apex + V((sx * 0.1, 0, 0)), V((0, -sx, 0)), V((0, 0, 1)),
-                0.01, m["red"])
-    wd = V((0, DY0 - 0.18, DZT + 0.12))  # winch drum
-    b.cyl(wd - V((0.22, 0, 0)), wd + V((0.22, 0, 0)), 0.075, m["paint2"], segs=S(16, q, 8))
-    b.cyl(wd - V((0.16, 0, 0)), wd + V((0.16, 0, 0)), 0.09, m["galv"], segs=S(16, q, 8))
-    for sx in (-1, 1):
-        b.plate([(-0.12, 0), (0.12, 0), (0.07, 0.24), (-0.07, 0.24)], V((sx * 0.24, wd.y, DZT)), V((0, sx, 0)), V((0, 0, 1)), 0.012, m["red"])
-    b.box((0.33, wd.y, DZT + 0.09), (0.12, 0.16, 0.16), m["olive"])  # motor
-    hook = V((0, apex.y - 0.06, 0.66))
-    b.tube([wd + V((0, -0.02, 0.09)), apex + V((0, 0.0, 0.06)), apex + V((0, -0.06, 0.0)), hook + V((0, 0, 0.1))], 0.006, m["galv"],
-           segs=6, caps=False)
-    b.box(hook + V((0, 0, 0.06)), (0.05, 0.08, 0.12), m["red"])
-    b.tube([hook + V((0, 0.0, 0.0)), hook + V((0, 0.0, -0.06)), hook + V((0, -0.05, -0.1)), hook + V((0, -0.08, -0.06)),
-            hook + V((0, -0.07, -0.03))], 0.012, m["paint2"], segs=S(8, q, 5))
+        b.plate([(-0.13, 0), (0.13, 0), (0.08, 0.25), (-0.08, 0.25)], V((sx * 0.25, wd.y, DZT)), V((0, sx, 0)), V((0, 0, 1)), 0.014,
+                m["paint2"])
+    b.cyl(wd - V((0.24, 0, 0)), wd + V((0.24, 0, 0)), 0.03, m["galv"], segs=S(8, q, 6))
+    b.cyl(wd - V((0.2, 0, 0)), wd - V((0.17, 0, 0)), rd + 0.035, m["paint2"], segs=sg)
+    b.cyl(wd + V((0.17, 0, 0)), wd + V((0.2, 0, 0)), rd + 0.035, m["paint2"], segs=sg)
+    b.cyl(wd - V((0.17, 0, 0)), wd + V((0.17, 0, 0)), rd + 0.02, m["galv"], segs=sg)  # wound cable
+    gc = wd + V((0.33, 0, 0))
+    b.cyl(gc - V((0.05, 0, 0)), gc + V((0.05, 0, 0)), 0.12, m["paint2"], segs=sg)  # gear guard
     if q >= 0.5:
-        pts = resample([hook + V((0, 0, -0.04)) + V((0, 0.12 * t, -0.3 * math.sin(math.pi * t * 0.5))) for t in (i / 8 for i in range(9))], 0.04)
-        for i, (p, (t, u)) in enumerate(zip(pts, frames(pts))):
-            b.link(p, t, u if i % 2 else t.cross(u), m["paint2"], length=0.055, width=0.035, wire=0.0065, segs=5, steps=2)
-    stalk_lamp(b, k, q, apex + V((0, 0.0, 0.06)), apex + V((0, 0, 0.13)), (0, 0, 1), 0.04, 0.05, "amber", 7, housing="rubber")
+        b.cyl(gc + V((0.05, 0, 0)), gc + V((0.09, 0, 0)), 0.014, m["galv"], segs=6)
+        b.bar(gc + V((0.09, 0, 0)), gc + V((0.09, 0.0, 0.16)), 0.025, 0.012, m["paint2"], up=(1, 0, 0))
+        b.cyl(gc + V((0.09, 0, 0.16)), gc + V((0.15, 0, 0.16)), 0.014, m["rubber"], segs=8)
+    # cable: off the drum top, over the sheave, round its back to where the live rope takes over
+    d = (apex - (wd + V((0, 0, rd + 0.02)))).normalized()
+    perp = V((0, -d.z, d.y)) if d.y < 0 else V((0, d.z, -d.y))
+    if perp.z < 0:
+        perp = -perp
+    t0 = math.atan2(perp.z, perp.y)
+    arc = [apex + V((0, (r - 0.008) * math.cos(t), (r - 0.008) * math.sin(t))) for t in
+           (t0 + (math.pi - t0) * i / S(6, q, 2) for i in range(S(6, q, 2) + 1))]
+    b.tube([wd + V((0, 0, rd + 0.02))] + arc, 0.006, m["galv"], segs=6, caps=False)
+    stalk_lamp(b, k, q, apex + V((0, 0, 0.11)), apex + V((0, 0, 0.18)), (0, 0, 1), 0.04, 0.05, "amber", 7, housing="rubber")
+    if q >= 0.5:  # stowed: a tow bar along the left rail, two wheel chocks
+        x = -0.68
+        for dx in (-0.06, 0.06):
+            b.tube([V((x + dx, DY0 - 0.5, DZT + 0.03)), V((x, DY1 + 0.35, DZT + 0.03))], 0.018, m["paint2"], segs=S(8, q, 6))
+        b.cyl(V((x, DY1 + 0.35, DZT + 0.03)), V((x, DY1 + 0.25, DZT + 0.03)), 0.02, m["paint2"], segs=8)
+        b.tube([V((x, DY1 + 0.25, DZT + 0.03)) + V((0.03 * math.cos(t), -0.035 - 0.035 * math.sin(t), 0)) for t in
+                (2 * math.pi * i / 10 for i in range(10))], 0.008, m["galv"], segs=6, closed=True)
+        for y in (DY0 - 0.62, DY0 - 0.78):
+            b.plate([(-0.08, 0.0), (0.08, 0.0), (-0.06, 0.1)], V((0.55, y, DZT)), V((0, 1, 0)), V((0, 0, 1)), 0.12, m["wood"])
 
 
 def water_tank(b, k, q):
@@ -2409,6 +2495,10 @@ def water_tank(b, k, q):
         b.box((0, y, DZT + 0.03), (0.5, 0.07, 0.06), m["paint2"])
     for y in (DY0 - 0.24, DY1 + 0.26):  # straps
         b.cyl(V((0, y - 0.02, zc)), V((0, y + 0.02, zc)), R + 0.006, m["galv"], segs=S(24, q, 10), caps=False)
+    if q >= 0.5:
+        for y in (y0 + 0.1, y0 + L / 2, y0 + L - 0.1):  # weld seams: the heads and the middle ring
+            b.cyl(V((0, y - 0.005, zc)), V((0, y + 0.005, zc)), R + 0.003, m["blue"], segs=S(24, q, 10), caps=False)
+        b.box((0, DYM + 0.1, zc + R + 0.004), (0.12, L - 0.5, 0.008), m["galv"])  # walkway strip
     top = V((0, DYM + 0.1, zc + R))
     b.cyl(top - V((0, 0, 0.02)), top + V((0, 0, 0.05)), 0.12, m["blue"], segs=S(16, q, 8))
     b.cyl(top + V((0, 0, 0.05)), top + V((0, 0, 0.07)), 0.135, m["galv"], segs=S(16, q, 8))
@@ -2416,9 +2506,11 @@ def water_tank(b, k, q):
         c = V((sx * 0.66, DYM, DZT + 0.14))
         b.box(c, (0.32, DL - 0.16, 0.28), m["olive"])
         b.box(c + V((sx * 0.162, 0, 0.1)), (0.006, DL - 0.2, 0.02), m["paint2"])
-        if q >= 0.5:
-            for y in (DYM - 0.2, DYM + 0.2):
-                b.box(c + V((sx * 0.165, y - DYM, 0.06)), (0.008, 0.04, 0.05), m["galv"])
+        for dy in (-0.27, 0.27):  # two doors with their seams
+            b.box(c + V((sx * 0.162, dy, -0.02)), (0.004, 0.5, 0.2), m["olive"])
+            if q >= 0.5:
+                b.box(c + V((sx * 0.166, dy + 0.18 * (1 if dy > 0 else -1), 0.0)), (0.008, 0.03, 0.05), m["galv"])  # latch
+                b.cyl(c + V((sx * 0.164, dy - 0.24, 0.085)), c + V((sx * 0.164, dy + 0.24, 0.085)), 0.006, m["galv"], segs=6)
     if q >= 0.5:
         b.cyl(top + V((-0.06, 0.13, 0.06)), top + V((0.06, 0.13, 0.06)), 0.012, m["galv"], segs=6)
         for x in (-0.16, 0.16):  # rear ladder
@@ -2426,6 +2518,16 @@ def water_tank(b, k, q):
         for i in range(4):
             z = DZT + 0.1 + i * 0.12
             b.cyl(V((-0.16, DY1 - 0.04, z)), V((0.16, DY1 - 0.04, z)), 0.009, m["galv"], segs=6, caps=False)
+    if q >= 0.5:  # hose reel on the back, left of the ladder: canvas hose wound on a galvanised drum
+        hr = V((-0.5, DY1 - 0.12, DZT + 0.2))
+        for dx in (-0.11, 0.11):
+            b.cyl(hr + V((dx - 0.004, 0, 0)), hr + V((dx + 0.004, 0, 0)), 0.15, m["galv"], segs=S(16, q, 8))
+        b.cyl(hr - V((0.105, 0, 0)), hr + V((0.105, 0, 0)), 0.1, m["canvas"], segs=S(16, q, 8))
+        for sx in (-1, 1):
+            b.bar(hr + V((sx * 0.12, 0, 0)), V((sx * 0.12 - 0.5, DY1 + 0.02, DZT)), 0.03, 0.006, m["paint2"], up=(1, 0, 0))
+        b.tube(bend([hr + V((0.0, -0.06, -0.08)), hr + V((0.0, -0.1, -0.2)), hr + V((0.08, -0.06, -0.3))], 0.05, 3), 0.022,
+               m["canvas"], segs=S(8, q, 6))
+        b.cyl(hr + V((0.08, -0.06, -0.3)), hr + V((0.1, -0.05, -0.38)), 0.014, m["chrome"], segs=8)  # branch pipe
     tap = V((0.2, DY1 + 0.0, zc - R + 0.08))
     b.cyl(tap + V((0, 0.06, 0)), tap - V((0, 0.08, 0)), 0.024, m["galv"], segs=S(10, q, 6))
     b.cyl(tap - V((0, 0.08, 0)), tap - V((0, 0.08, 0.08)), 0.021, m["galv"], segs=S(10, q, 6))

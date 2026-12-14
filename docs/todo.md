@@ -23,8 +23,13 @@ Running list (newest asks at the top of "Next"). Done items move to the bottom.
         must keep that level for VH instead of copying HIGH.
   - [x] More grilles: Waterfall, Horizontal Bars, Egg-Crate, Painted, Radiator Shutters, Wire Mesh, Stone Guard (each
         brings the factory shell, core, headlamps and badges; misc_s hidden). In game: check them in the shop.
-  - [ ] All rear decks: big quality pass (they look poor). Gin-Pole Tow Rig: a working tow rig (rope + hook physics,
-        client script: rope from the pole head, hook attaches to a vehicle, winch in/out).
+  - [x] Rear decks, first quality pass: clean wood (grain along the planks), canvas and enamel textures; skid strips
+        and ribbed steel floors, channel rub rails, rear reflectors, lockers under the back corners (flatbed, dropside,
+        tow rig), flatbed ladder headboard + stake pockets, dropside pressed ribs, bowser weld seams, locker doors, hose
+        reel. More passes welcome (scrap hauler load, low tray).
+  - [ ] Gin-Pole Tow Rig: rebuilt (box-section A-frame, sheave block, geared winch, stays with turnbuckles, tow bar,
+        chocks); the hook and rope are live from resource/runt/tow.lua (background agent writing it; sheave at
+        TOW_SHEAVE = (0, -2.10, 1.45)). Then review, install, user tests in game.
 
 - Detroit engine sound in game (client check): loudness against the Phantom's (MasterVolume 700, loops at -600),
   the rpm crossfade between the low and high loops, idle. Tune runt_game.dat151.xml if it is off.

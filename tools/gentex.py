@@ -6,8 +6,8 @@ ones. Materials (all tileable, 1 UV unit = 1 m on the parts unless noted):
   runt_lamps      256x64: lens cells red | amber | clear | smoked (UV atlas, see LENS_CELLS)
   runt_galv       galvanised steel: spangled grey with a light white bloom                 (+ _n, _s)
   runt_rubber     worn black rubber / conveyor belting                                     (+ _n, _s)
-  runt_wood       sun-greyed planks along U                                                (+ _n, _s)
-  runt_canvas     faded olive tarp weave with stains                                       (+ _n, _s)
+  runt_wood       oiled hardwood, grain along U                                                (+ _n, _s)
+  runt_canvas     clean olive duck canvas weave                                            (+ _n, _s)
   runt_horn       keratin: growth rings across V (tube V runs along the horn), dark with pale streaks (+ _n, _s)
   runt_mesh       expanded-metal diamonds, RGBA (alpha = holes) for vehicle_cutout             (+ _n, _s)
   runt_olive      army-olive enamel, fresh                                                   (+ _n, _s)
@@ -103,22 +103,30 @@ def rubber_set(size=256):
 
 
 def wood_set(size=512):
+    """oiled hardwood: fine grain along U (lay planks with U along their length), slow tone drift, a few small knots."""
     y, x = np.mgrid[0:size, 0:size] / size
-    grain = _noise(size, 3, 4, seed=41)
-    lines = 0.5 + 0.5 * np.sin((y * 40 + grain * 6) * np.pi)  # grain runs along U
-    planks = (np.abs(((y * 4) % 1) - 0.5) > 0.485).astype(float)  # 4 planks per metre, dark gaps
-    base = np.array([128, 122, 110]) * (0.75 + 0.3 * lines[..., None]) * (1 - 0.7 * planks[..., None])
-    return {"runt_wood": _img(base), "runt_wood_n": _normal(lines * 0.3 - planks * 0.8),
-            "runt_wood_s": _spec(0.06 + 0.04 * lines)}
+    warp = _noise(size, 2, 3, seed=41)
+    fine = 0.5 + 0.5 * np.sin((y * 220 + warp * 9 + _noise(size, 16, 2, seed=42) * 1.5) * np.pi)  # ~1 line per 9 mm
+    rings = 0.5 + 0.5 * np.sin((y * 55 + warp * 4) * np.pi)  # wider growth bands
+    tone = _noise(size, 3, 4, seed=43)
+    knots = np.zeros((size, size))
+    rng = np.random.default_rng(44)
+    for cx, cy in rng.random((5, 2)):
+        dx = (x - cx + 0.5) % 1 - 0.5
+        dy = (y - cy + 0.5) % 1 - 0.5
+        knots = np.maximum(knots, np.exp(-((dx / 0.018) ** 2 + (dy / 0.006) ** 2)))
+    shade = (0.86 + 0.08 * rings + 0.06 * fine) * (0.9 + 0.2 * tone) * (1 - 0.45 * knots)
+    base = np.array([138, 104, 70]) * shade[..., None]
+    return {"runt_wood": _img(base), "runt_wood_n": _normal(fine * 0.12 + rings * 0.08 - knots * 0.3),
+            "runt_wood_s": _spec(0.10 + 0.05 * fine)}
 
 
 def canvas_set(size=512):
+    """clean olive duck canvas: a fine weave and a faint tone drift."""
     y, x = np.mgrid[0:size, 0:size]
     weave = (np.sin(x * np.pi / 2) * np.sin(y * np.pi / 2)) * 0.5 + 0.5
     fade = _noise(size, 3, 5, seed=51)
-    stain = np.clip((_noise(size, 6, 4, seed=52) - 0.6) * 3, 0, 1)
-    rgb = np.array([104, 102, 70]) * (0.8 + 0.35 * fade[..., None]) * (0.92 + 0.08 * weave[..., None])
-    rgb = rgb * (1 - 0.45 * stain[..., None])
+    rgb = np.array([104, 102, 70]) * (0.93 + 0.1 * fade[..., None]) * (0.92 + 0.08 * weave[..., None])
     return {"runt_canvas": _img(rgb), "runt_canvas_n": _normal(weave * 0.25),
             "runt_canvas_s": _spec(0.05 + 0.0 * weave)}
 
@@ -149,10 +157,9 @@ def mesh_set(size=512):
 
 
 def paint_set(name, colour, size=512, seed=80):
-    """fresh enamel on steel: the colour with a little fade and grime (chips and rust are the liveries' job)."""
+    """fresh enamel on steel: the colour with a faint tone drift (chips and rust are the liveries' job)."""
     fade = _noise(size, 3, 5, seed=seed)
-    grime = _noise(size, 6, 4, seed=seed + 3)
-    rgb = np.array(colour, float) * (0.72 + 0.4 * fade[..., None]) * (0.85 + 0.15 * grime[..., None])
+    rgb = np.array(colour, float) * (0.94 + 0.1 * fade[..., None])
     return {name: _img(rgb), name + "_n": _normal(fade * 0.1), name + "_s": _spec(0.35 * (0.6 + 0.4 * fade))}
 
 
