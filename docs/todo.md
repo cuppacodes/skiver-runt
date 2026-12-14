@@ -28,8 +28,9 @@ Running list (newest asks at the top of "Next"). Done items move to the bottom.
         tow rig), flatbed ladder headboard + stake pockets, dropside pressed ribs, bowser weld seams, locker doors, hose
         reel. More passes welcome (scrap hauler load, low tray).
   - [ ] Gin-Pole Tow Rig: rebuilt (box-section A-frame, sheave block, geared winch, stays with turnbuckles, tow bar,
-        chocks); the hook and rope are live from resource/runt/tow.lua (background agent writing it; sheave at
-        TOW_SHEAVE = (0, -2.10, 1.45)). Then review, install, user tests in game.
+        chocks); the hook (prop_vehicle_hook) and steel rope are live: resource/runt/tow.lua + server.lua (OneSync relay),
+        sheave at TOW_SHEAVE = (0, -2.10, 1.45). Installed. In game (user): the 8-step list in the tow-rig commit;
+        tune HAND_POS/HAND_ROT/HOOKED_ROT in tow.lua after a first look.
 
 - Detroit engine sound in game (client check): loudness against the Phantom's (MasterVolume 700, loops at -600),
   the rpm crossfade between the low and high loops, idle. Tune runt_game.dat151.xml if it is off.

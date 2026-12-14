@@ -65,6 +65,17 @@ Liveries:
 | Tools | Shovels, Pick + Shovel, Sand Ladders, Hi-Lift Jack + Shovel |
 | Rear Deck | Fifth Wheel Removed, Spare Wheel Mount, Stake Bed, Steel Flatbed, Dropside Tray, Scrap Hauler, Gin-Pole Tow Rig, Water Bowser, Canvas Tilt, Low Tray |
 
+### Gin-Pole Tow Rig
+
+The tow rig works: a steel rope and hook hang from the pole, with real rope physics.
+
+- On foot by the hook: **E** takes it. The rope pays out up to 15 m as you walk.
+- Near another vehicle: **E** hooks it on where you stand (front, back or side). **E** by the hook unhooks it.
+- **Page Up / Page Down** winch in and out. You can use them from the driver's seat or standing at the winch drum; both
+  keys can be rebound in the game's key bindings (FiveM section).
+
+Every player sees the same rope (`server.lua` relays it; the server needs OneSync).
+
 ## Install
 
 1. Unzip the release into your server's `resources` folder (it holds `runt/`).

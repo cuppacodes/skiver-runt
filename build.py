@@ -134,7 +134,7 @@ def run(cmd, log):
 def install(dst):
     gens = {"stream": "gen8", "stream_enhanced": "gen9"}  # legacy game gets gen8, GTA V Enhanced gen9
     os.makedirs(dst, exist_ok=True)
-    for f in ("fxmanifest.lua", "client.lua"):
+    for f in ("fxmanifest.lua", "client.lua", "tow.lua", "server.lua"):
         shutil.copy2(os.path.join(RES, f), os.path.join(dst, f))
     os.makedirs(os.path.join(dst, "data"), exist_ok=True)
     for f in glob.glob(os.path.join(RES, "data", "*.meta")):

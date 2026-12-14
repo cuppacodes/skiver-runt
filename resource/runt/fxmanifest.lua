@@ -24,4 +24,5 @@ data_file 'AUDIO_GAMEDATA' 'audioconfig/runt_game.dat'
 data_file 'AUDIO_SOUNDDATA' 'audioconfig/runt_sounds.dat'
 data_file 'AUDIO_WAVEPACK' 'sfx/dlc_runt'
 
-client_script 'client.lua'
+client_scripts { 'client.lua', 'tow.lua' }
+server_script 'server.lua' -- relays the tow rig's state; needs OneSync
