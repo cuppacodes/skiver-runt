@@ -10,6 +10,9 @@ ignored. Scripts only.
 
 ## Pipeline
 
+Clone with `--recursive`: `parts/` is [vehicle-parts](https://github.com/cuppacodes/vehicle-parts) (the mesh builder
+`lib/geo.py` and custom parts such as the Detroit 6-71 engine).
+
 `python build.py` runs every stage below, writes the mod kit (carcols kit 7813, labels in client.lua) into
 `resource/runt` and installs the resource with `stream/` (gen8) and `stream_enhanced/` (gen9) into a server (set
 `RUNT_SOURCE` to the base model's `.blend` and `RUNT_SOURCE_FRAG` to its fragment's name, `RUNT_INSTALL` to the server's `resources/[vehicles]/runt`; unset = build
