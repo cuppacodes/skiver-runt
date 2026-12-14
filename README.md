@@ -45,7 +45,7 @@ Liveries:
 |---|---|
 | Skull | Goat Skull, Longhorn Skull, Ram Skull, Broken Horn, Skull + Spike Crown |
 | Grille Chains | Grille Chains, Heavy Tow Chain, Rope Lashing |
-| Grille | Bent Grille |
+| Grille | Waterfall Grille, Horizontal Bars, Egg-Crate Grille, Painted Grille, Radiator Shutters, Wire Mesh Grille, Stone Guard, Bent Grille |
 | Front Bar | Push Bar, Tank Bumper, Cow Catcher, Winch Bumper |
 | Front Fenders | Fenders Removed, Bobbed Fenders, Tube Fenders |
 | Hood | Blower, Box Scoop, Misfit Hood |

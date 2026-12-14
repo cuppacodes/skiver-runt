@@ -1920,25 +1920,168 @@ def shell_factory(b, k, q):
     return G
 
 
-def grille_factory(b, k, q):
+GRILLE_TIERS = ((-0.03, 0.40, False), (-0.36, -0.05, True))  # (z0, z1, lower) of the upper tier and the one behind the bumper
+GX = 0.32  # half width of the opening's rails
+
+
+def grille_with(insert):
+    """a whole grille (the factory shell, radiator core, headlamps and badges) round insert(b, k, q): the factory
+    grille and the Grille slot's mods, which hide it (misc_s) and so bring their own shell."""
+    def build(b, k, q):
+        shell = shell_factory(b, k, q)
+        insert(b, k, q)
+        if q >= 0.5:
+            grille_badges(b, k, shell)
+        b.box((0, 2.215, 0.02), (0.62, 0.04, 0.76), k.m["rubber"])
+        headlamps_factory(b, k, q)
+    build.__doc__ = insert.__doc__
+    return build
+
+
+def grille_rails(b, q, mat, r=0.012):
+    """top rail, divider and bottom rail, bowed with the face."""
+    rail = [-GX + 2 * GX * i / 8 for i in range(9)]
+    for z, lower in ((0.405, False), (-0.04, False), (-0.365, True)):
+        b.tube([V((x, grille_face(x, lower) + 0.004, z)) for x in rail], r, mat, segs=S(8, q, 5))
+
+
+def bars_factory(b, k, q, mat="chrome"):
     """straight chrome grille in a smooth factory radiator shell: two tiers of vertical bars on a dark radiator core,
     with a top rail, a divider and a bottom rail (the bent original bars and the patched shell are the Bent Grille
     mod)."""
-    m = k.m
-    shell = shell_factory(b, k, q)
     n = S(13, q, 7)
-    xs = [-0.30 + 0.60 * i / (n - 1) for i in range(n)]
-    for z0, z1, lower in ((-0.03, 0.40, False), (-0.36, -0.05, True)):
-        for x in xs:
+    for z0, z1, lower in GRILLE_TIERS:
+        for i in range(n):
+            x = -0.30 + 0.60 * i / (n - 1)
             y = grille_face(x, lower)
-            b.bar((x, y, z0), (x, y, z1), 0.012, 0.03, m["chrome"], up=(0, 1, 0))
-    rail = [-0.32 + 0.64 * i / 8 for i in range(9)]
-    for z, lower in ((0.405, False), (-0.04, False), (-0.365, True)):
-        b.tube([V((x, grille_face(x, lower) + 0.004, z)) for x in rail], 0.012, m["chrome"], segs=S(8, q, 5))
-    if q >= 0.5:
-        grille_badges(b, k, shell)
-    b.box((0, 2.215, 0.02), (0.62, 0.04, 0.76), m["rubber"])
-    headlamps_factory(b, k, q)
+            b.bar((x, y, z0), (x, y, z1), 0.012, 0.03, k.m[mat], up=(0, 1, 0))
+    grille_rails(b, q, k.m[mat])
+
+
+def bars_painted(b, k, q):
+    """the factory bars and rails in the second paint colour: the plain commercial grille."""
+    bars_factory(b, k, q, "paint2")
+
+
+def waterfall(b, k, q):
+    """a waterfall of fine chrome bars, twice the factory's count, either side of a broad round-nosed centre spine."""
+    m = k.m["chrome"]
+    n = S(14, q, 5)
+    for z0, z1, lower in GRILLE_TIERS:
+        for sx in (-1, 1):
+            for i in range(1, n + 1):
+                x = sx * (0.035 + 0.265 * i / n)
+                b.bar((x, grille_face(x, lower), z0), (x, grille_face(x, lower), z1), 0.006, 0.024, m, up=(0, 1, 0))
+        y = grille_face(0.0, lower)
+        for za, zb in ((z0, z1),) if lower else ((z0, MEDALLION_Z - 0.055), (MEDALLION_Z + 0.055, z1)):  # parts round the badge
+            b.bar((0, y, za), (0, y, zb), 0.044, 0.024, m, up=(0, 1, 0))
+            b.cyl((0, y + 0.012, za), (0, y + 0.012, zb), 0.022, m, segs=S(12, q, 6))
+    grille_rails(b, q, m)
+
+
+def flat_strip(b, mat, x0, x1, z, lower, h, depth, q, proud=0.012):
+    """a flat bar across the opening at height z, bowed with the face: h tall, depth deep, its front proud of the face."""
+    xs = [x0 + (x1 - x0) * i / S(12, q, 4) for i in range(S(12, q, 4) + 1)]
+    b.sheet([[V((x, grille_face(x, lower) + proud, z + h / 2)), V((x, grille_face(x, lower) + proud, z - h / 2))] for x in xs],
+            (0, -depth, 0), mat)
+
+
+def horizontal(b, k, q):
+    """horizontal chrome bars bowed with the shell, on a broad centre post and two side posts."""
+    m = k.m["chrome"]
+    for z0, z1, lower in GRILLE_TIERS:
+        n = round((z1 - z0) / 0.043)
+        for i in range(n):
+            flat_strip(b, m, -0.31, 0.31, z0 + (z1 - z0) * (i + 0.5) / n, lower, 0.018, 0.026, q)
+        for x, w in ((0.0, 0.034), (-0.305, 0.014), (0.305, 0.014)):
+            y = grille_face(x, lower)
+            b.bar((x, y + 0.006, z0), (x, y + 0.006, z1), w, 0.03, m, up=(0, 1, 0))
+    grille_rails(b, q, m)
+
+
+def eggcrate(b, k, q):
+    """a chrome egg-crate: deep horizontal and vertical blades crossing in square cells."""
+    m = k.m["chrome"]
+    for z0, z1, lower in GRILLE_TIERS:
+        n = round((z1 - z0) / 0.07)
+        for i in range(1, n):
+            flat_strip(b, m, -0.31, 0.31, z0 + (z1 - z0) * i / n, lower, 0.008, 0.045, q, proud=0.014)
+        for i in range(9):
+            x = -0.28 + 0.56 * i / 8
+            y = grille_face(x, lower)
+            b.bar((x, y - 0.008, z0), (x, y - 0.008, z1), 0.008, 0.045, m, up=(0, 1, 0))
+    grille_rails(b, q, m, r=0.014)
+
+
+def shutters(b, k, q):
+    """thermostatic radiator shutters: painted louvre blades, set open, between two side frames, with a linkage bar
+    down the right frame (both tiers)."""
+    m = k.m
+    a = math.radians(55)
+    for z0, z1, lower in GRILLE_TIERS:
+        n = max(3, round((z1 - z0) / 0.055))
+        h = (z1 - z0) / n
+        c = 0.45 * h / math.cos(a)  # half chord: set open, a slot of light between the blades seen from the front
+        for i in range(n):
+            zc = z0 + h * (i + 0.5)
+            xs = [-0.30 + 0.60 * j / S(10, q, 3) for j in range(S(10, q, 3) + 1)]
+            yc = lambda x: grille_face(x, lower) - 0.022  # the front edges stay behind the medallion
+            b.sheet([[V((x, yc(x) - c * math.sin(a), zc + c * math.cos(a))),
+                      V((x, yc(x) + c * math.sin(a), zc - c * math.cos(a)))] for x in xs], (0, -0.0025, -0.0018),
+                    m["paint2"], smooth=True)
+            if q >= 0.5:
+                for sx in (-1, 1):
+                    b.cyl((sx * 0.300, grille_face(0.3, lower), zc), (sx * 0.318, grille_face(0.3, lower), zc), 0.008,
+                          m["galv"], segs=6)
+        for sx in (-1, 1):
+            y = grille_face(0.31, lower)
+            b.bar((sx * 0.31, y, z0), (sx * 0.31, y, z1), 0.02, 0.06, m["paint2"], up=(0, 1, 0))
+        y = grille_face(0.27, lower) + 0.017
+        b.bar((0.27, y, z0 + 0.02), (0.27, y, z1 - 0.02), 0.012, 0.005, m["galv"], up=(0, 1, 0))
+    grille_rails(b, q, m["paint2"])
+
+
+def mesh_grille(b, k, q):
+    """an expanded-steel mesh in a painted tube frame on each tier, with a bolted centre strap: the working lorry's
+    grille."""
+    m = k.m
+    xs = [-GX + 2 * GX * i / S(12, q, 4) for i in range(S(12, q, 4) + 1)]
+    for z0, z1, lower in GRILLE_TIERS:
+        b.sheet([[V((x, grille_face(x, lower) + 0.004, z)) for z in (z1 + 0.005, z0 - 0.005)] for x in xs], (0, -0.002, 0),
+                m["mesh"], m["mesh"], edges=False)
+        y = grille_face(0.0, lower)
+        b.bar((0, y + 0.010, z0), (0, y + 0.010, z1), 0.045, 0.006, m["paint2"], up=(0, 1, 0))
+        if q >= 0.5:
+            nb = round((z1 - z0) / 0.09)
+            bolts(b, k, q, [V((0, y + 0.013, z0 + (z1 - z0) * (i + 0.5) / nb)) for i in range(nb)], (0, 1, 0))
+        for sx in (-1, 1):
+            y = grille_face(GX, lower)
+            b.bar((sx * GX, y + 0.004, z0), (sx * GX, y + 0.004, z1), 0.024, 0.024, m["paint2"], up=(0, 1, 0))
+    grille_rails(b, q, m["paint2"], r=0.013)
+
+
+def stone_guard(b, k, q):
+    """the factory bars behind a stone guard: round bars in a hoop standing 7 cm proud, a strap across, bolted to the
+    shell on four brackets."""
+    bars_factory(b, k, q)
+    m = k.m["paint2"]
+    yo, z0, z1 = 0.07, -0.02, 0.395
+    gy = lambda p: V((p.x, grille_face(p.x) + yo, p.z))
+    hoop = loop_path([(-0.305, 0, z0), (0.305, 0, z0), (0.305, 0, z1), (-0.305, 0, z1)], 0.05, S(4, q, 2))
+    hoop = resample(hoop + hoop[:1], 0.06)[:-1]
+    b.tube([gy(p) for p in hoop], 0.011, m, segs=S(8, q, 5), closed=True)
+    for x in (-0.23, -0.14, -0.05, 0.05, 0.14, 0.23):
+        b.tube([gy(V((x, 0, z))) for z in (z0, (z0 + z1) / 2, z1)], 0.007, m, segs=S(6, q, 4))
+    flat_strip(b, m, -0.30, 0.30, 0.17, False, 0.03, 0.006, q, proud=yo + 0.012)
+    for sx in (-1, 1):
+        for z in (z0 + 0.04, z1 - 0.04):
+            p = gy(V((sx * 0.305, 0, z)))
+            b.bar(p, (sx * 0.335, grille_face(0.335) - 0.005, z), 0.03, 0.006, m, up=(0, 0, 1))
+            if q >= 0.5:
+                b.bolt((sx * 0.322, grille_face(0.322) + 0.03, z + 0.003), (0, 0, 1), k.m["galv"], r=0.007)
+
+
+grille_factory = grille_with(bars_factory)
 
 
 HEADLAMPS = ((-0.4955, 0.2855), (0.4985, 0.2855))  # (x, z) of the stock lenses (they stay: the lit glass, on the lamp bones)
@@ -2463,6 +2606,13 @@ CATALOGUE = [
      {"off": ["misc_s"], "base": ("bentgrille", lambda mat, c: True), "links": ["shellworn", "lampworn"]}),
     ("shellworn", None, None, None, "chassis", as_is, {"base": ("shellworn", lambda mat, c: True)}),  # the patched shell
     ("lampworn", None, None, None, "chassis", as_is, {"base": ("lampworn", lambda mat, c: True)}),  # its crumpled lamp rims
+    ("waterfall", "VMT_ENGINEBAY3", "Grille", "Waterfall Grille", "chassis", grille_with(waterfall), {"off": ["misc_s"]}),
+    ("hbars", "VMT_ENGINEBAY3", "Grille", "Horizontal Bars", "chassis", grille_with(horizontal), {"off": ["misc_s"]}),
+    ("eggcrate", "VMT_ENGINEBAY3", "Grille", "Egg-Crate Grille", "chassis", grille_with(eggcrate), {"off": ["misc_s"]}),
+    ("paintedgrille", "VMT_ENGINEBAY3", "Grille", "Painted Grille", "chassis", grille_with(bars_painted), {"off": ["misc_s"]}),
+    ("shutters", "VMT_ENGINEBAY3", "Grille", "Radiator Shutters", "chassis", grille_with(shutters), {"off": ["misc_s"]}),
+    ("meshgrille", "VMT_ENGINEBAY3", "Grille", "Wire Mesh Grille", "chassis", grille_with(mesh_grille), {"off": ["misc_s"]}),
+    ("stoneguard", "VMT_ENGINEBAY3", "Grille", "Stone Guard", "chassis", grille_with(stone_guard), {"off": ["misc_s"]}),
     ("tankbumper", "VMT_BUMPER_F", "Front Bar", "Tank Bumper", "chassis", as_is,
      {"off": ["misc_q"], "base": ("tank", lambda mat, c: True)}),
     ("cowcatcher", "VMT_BUMPER_F", "Front Bar", "Cow Catcher", "chassis", cow_catcher, {"off": ["misc_q"]}),

@@ -21,7 +21,8 @@ Running list (newest asks at the top of "Next"). Done items move to the bottom.
   - [ ] Stock engine (Detroit 6-71, parts/engines/detroit_6071.py): looks plain and boring, needs a big detail pass.
         In progress (background agent): VERY HIGH level (q=2.0) for the _hi file, HIGH <= 4k; then mods.py/rig.py
         must keep that level for VH instead of copying HIGH.
-  - [ ] More grilles (Grille slot has only the Bent Grille): several factory-style and period options.
+  - [x] More grilles: Waterfall, Horizontal Bars, Egg-Crate, Painted, Radiator Shutters, Wire Mesh, Stone Guard (each
+        brings the factory shell, core, headlamps and badges; misc_s hidden). In game: check them in the shop.
   - [ ] All rear decks: big quality pass (they look poor). Gin-Pole Tow Rig: a working tow rig (rope + hook physics,
         client script: rope from the pole head, hook attaches to a vehicle, winch in/out).
 
