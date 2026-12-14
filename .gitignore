@@ -1,0 +1,10 @@
+build/
+__pycache__/
+*.blend1
+.claude/
+tools/assetinfo/CodeWalker/
+tools/assetinfo/bin/
+tools/assetinfo/obj/
+tools/assetinfo/out/
+tools/audiobuild/bin/
+tools/audiobuild/obj/

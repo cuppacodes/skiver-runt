@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <!-- a clone of https://github.com/dexyfex/CodeWalker (not committed) -->
+    <CodeWalkerDir Condition="'$(CodeWalkerDir)' == ''">$(MSBuildProjectDirectory)\CodeWalker</CodeWalkerDir>
+  </PropertyGroup>
+  <PropertyGroup><EnableDefaultItems>false</EnableDefaultItems></PropertyGroup>
+  <ItemGroup><Compile Include="Program.cs" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="$(CodeWalkerDir)\CodeWalker.Core\CodeWalker.Core.csproj" /></ItemGroup>
+</Project>

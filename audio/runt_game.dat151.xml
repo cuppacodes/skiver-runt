@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Dat151>
+ <Version value="6353778" />
+ <Items>
+  <Item type="VehicleEngineAudioSettings">
+   <Name>runt_engine</Name>
+   <MasterVolume value="700" />
+   <MaxConeAttenuation value="-300" />
+   <FXCompensation value="900" />
+   <NonPlayerFXComp value="300" />
+   <LowEngineLoop>runt_engine_low</LowEngineLoop>
+   <HighEngineLoop>runt_engine_high</HighEngineLoop>
+   <LowExhaustLoop>runt_exhaust_low</LowExhaustLoop>
+   <HighExhaustLoop>runt_exhaust_high</HighExhaustLoop>
+   <RevsOffLoop />
+   <MinPitch value="-600" />
+   <MaxPitch value="1200" />
+   <IdleEngineSimpleLoop>runt_engine_idle</IdleEngineSimpleLoop>
+   <IdleExhaustSimpleLoop>runt_exhaust_idle</IdleExhaustSimpleLoop>
+   <IdleMinPitch value="-200" />
+   <IdleMaxPitch value="1200" />
+   <InductionLoop />
+   <InductionMinPitch value="0" />
+   <InductionMaxPitch value="0" />
+   <TurboWhine>null_sound</TurboWhine>
+   <TurboMinPitch value="-600" />
+   <TurboMaxPitch value="600" />
+   <DumpValve>null_sound</DumpValve>
+   <DumpValveProb value="0" />
+   <TurboSpinupSpeed value="50" />
+   <GearTransLoop>hash_699D9F91</GearTransLoop>
+   <GearTransMinPitch value="-200" />
+   <GearTransMaxPitch value="800" />
+   <GTThrottleVol value="1600" />
+   <Ignition>hash_FBF1D8BA</Ignition>
+   <EngineShutdown>hash_DAAFDA16</EngineShutdown>
+   <CoolingFan>null_sound</CoolingFan>
+   <ExhaustPops>null_sound</ExhaustPops>
+   <StartLoop />
+   <MasterTurboVolume value="0" />
+   <MasterTransmissionVolume value="0" />
+   <EngineStartUp>null_sound</EngineStartUp>
+   <EngineSynthDef>hash_1932E476</EngineSynthDef>
+   <EngineSynthPreset>hash_1B8624C6</EngineSynthPreset>
+   <ExhaustSynthDef>hash_4022A088</ExhaustSynthDef>
+   <ExhaustSynthPreset>hash_8AB6C01E</ExhaustSynthPreset>
+   <EngineSubmixVoice>hash_490413A6</EngineSubmixVoice>
+   <ExhaustSubmixVoice>hash_58337F32</ExhaustSubmixVoice>
+   <UpgradedTransmissionVolumeBoost value="0" />
+   <UpgradedGearChangeInt>null_sound</UpgradedGearChangeInt>
+   <UpgradedGearChangeExt>null_sound</UpgradedGearChangeExt>
+   <UpgradedEngineVolumeBoost_PostSubmix value="0" />
+   <UpgradedEngineSynthDef value="0" />
+   <UpgradedEngineSynthPreset value="0" />
+   <UpgradedExhaustVolumeBoost_PostSubmix value="0" />
+   <UpgradedExhaustSynthDef value="0" />
+   <UpgradedExhaustSynthPreset value="0" />
+   <UpgradedDumpValve>null_sound</UpgradedDumpValve>
+   <UpgradedTurboVolumeBoost value="0" />
+   <UpgradedGearTransLoop>null_sound</UpgradedGearTransLoop>
+   <UpgradedTurboWhine>null_sound</UpgradedTurboWhine>
+   <UpgradedInductionLoop>null_sound</UpgradedInductionLoop>
+   <UpgradedExhaustPops>null_sound</UpgradedExhaustPops>
+  </Item>
+  <Item type="CarAudioSettings">
+   <Name>runt</Name>
+   <Flags value="0x91045614" />
+   <Engine>runt_engine</Engine>
+   <GranularEngine />
+   <HornSounds>hash_98A97784</HornSounds>
+   <DoorOpenSound>hash_DB506E1A</DoorOpenSound>
+   <DoorCloseSound>hash_C45B4957</DoorCloseSound>
+   <BootOpenSound />
+   <BootCloseSound />
+   <RollSound>null_sound</RollSound>
+   <BrakeSqueekFactor value="2" />
+   <SuspensionUp>hash_7CEDC837</SuspensionUp>
+   <SuspensionDown>hash_4AEF38F3</SuspensionDown>
+   <MinSuspCompThresh value="0.4" />
+   <MaxSuspCompThresh value="1" />
+   <VehicleCollisions>hash_00C2FB47</VehicleCollisions>
+   <CarMake value="0" />
+   <CarModel value="0" />
+   <CarCategory value="0" />
+   <ScannerVehicleSettings>hash_3FA9893A</ScannerVehicleSettings>
+   <JumpLandSound>hash_A5EB71C0</JumpLandSound>
+   <DamagedJumpLandSound>hash_1AF1FCAC</DamagedJumpLandSound>
+   <JumpLandMinThresh value="31" />
+   <JumpLandMaxThresh value="36" />
+   <VolumeCategory value="0" />
+   <GPSType value="1" />
+   <RadioType value="1" />
+   <RadioGenre value="6" />
+   <IndicatorOn>hash_6BF0F520</IndicatorOn>
+   <IndicatorOff>hash_D01719EA</IndicatorOff>
+   <Handbrake>hash_97DEEC51</Handbrake>
+   <GPSVoice value="1" />
+   <AmbientRadioVol value="0" />
+   <RadioLeakage value="0" />
+   <ParkingTone>hash_674E1F4D</ParkingTone>
+   <RoofStuckSound>hash_55FC0070</RoofStuckSound>
+   <FreewayPassbyTyreBumpFront>hash_795E90E6</FreewayPassbyTyreBumpFront>
+   <FreewayPassbyTyreBumpBack>hash_795E90E6</FreewayPassbyTyreBumpBack>
+   <FireAudio>hash_0BD90476</FireAudio>
+   <StartupRevs>hash_B807DF3E</StartupRevs>
+   <WindNoise>null_sound</WindNoise>
+   <FreewayPassbyTyreBumpFrontSide>hash_F52E6D86</FreewayPassbyTyreBumpFrontSide>
+   <FreewayPassbyTyreBumpBackSide>hash_F52E6D86</FreewayPassbyTyreBumpBackSide>
+   <MaxRollOffScalePlayer value="6" />
+   <MaxRollOffScaleNPC value="3" />
+   <ConvertibleRoofSoundSet />
+   <OffRoadRumbleSoundVolume value="0" />
+   <SirenSounds />
+   <AlternativeGranularEngines />
+   <AlternativeGranularEngineProbability value="0" />
+   <StopStartProb value="0" />
+   <NPCRoadNoise>hash_0C3F6AD5</NPCRoadNoise>
+   <NPCRoadNoiseHighway>hash_359E05CB</NPCRoadNoiseHighway>
+   <ForkliftSounds />
+   <TurretSounds />
+   <ClatterType value="0" />
+   <DiggerSounds />
+   <TowTruckSounds />
+   <EngineType value="0" />
+   <ElectricEngine />
+   <Openness value="0" />
+   <ReverseWarning>null_sound</ReverseWarning>
+   <RandomDamage value="3" />
+   <WindClothSound>null_sound</WindClothSound>
+   <CarSpecificShutdownSound>null_sound</CarSpecificShutdownSound>
+   <ClatterSensitivityScalar value="1" />
+   <ClatterVolumeBoost value="0" />
+   <ChassisStressSensitivityScalar value="1" />
+   <ChassisStressVolumeBoost value="0" />
+   <VehicleRainSound>null_sound</VehicleRainSound>
+   <AdditionalRevsIncreaseSmoothing value="0" />
+   <AdditionalRevsDecreaseSmoothing value="0" />
+   <AdditionalGearChangeSmoothing value="0" />
+   <AdditionalGearChangeSmoothingTime value="0" />
+   <ConvertibleRoofInteriorSoundSet />
+   <VehicleRainSoundInterior>null_sound</VehicleRainSoundInterior>
+   <CabinToneLoop />
+   <InteriorViewEngineOpenness value="0" />
+   <JumpLandSoundInterior>null_sound</JumpLandSoundInterior>
+   <DamagedJumpLandSoundInterior>null_sound</DamagedJumpLandSoundInterior>
+  </Item>
+ </Items>
+</Dat151>

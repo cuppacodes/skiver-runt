@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Dat54>
+ <Version value="6353778" />
+ <ContainerPaths>
+  <Item>DLC_RUNT\runt</Item>
+ </ContainerPaths>
+ <Items>
+  <Item type="SimpleSound">
+   <Name>runt_engine_low</Name>
+   <Header>
+    <Flags value="0x00208004" />
+    <Volume value="-600" />
+    <Category>hash_F7C35252</Category>
+    <VolumeCurveScale value="200" />
+   </Header>
+   <ContainerName>dlc_runt/runt</ContainerName>
+   <FileName>engine_low</FileName>
+   <WaveSlotIndex value="0" />
+  </Item>
+  <Item type="SimpleSound">
+   <Name>runt_engine_high</Name>
+   <Header>
+    <Flags value="0x00208004" />
+    <Volume value="-600" />
+    <Category>hash_F7C35252</Category>
+    <VolumeCurveScale value="200" />
+   </Header>
+   <ContainerName>dlc_runt/runt</ContainerName>
+   <FileName>engine_high</FileName>
+   <WaveSlotIndex value="0" />
+  </Item>
+  <Item type="SimpleSound">
+   <Name>runt_exhaust_low</Name>
+   <Header>
+    <Flags value="0x00208004" />
+    <Volume value="-600" />
+    <Category>hash_F7C35252</Category>
+    <VolumeCurveScale value="200" />
+   </Header>
+   <ContainerName>dlc_runt/runt</ContainerName>
+   <FileName>exhaust_low</FileName>
+   <WaveSlotIndex value="0" />
+  </Item>
+  <Item type="SimpleSound">
+   <Name>runt_exhaust_high</Name>
+   <Header>
+    <Flags value="0x00208004" />
+    <Volume value="-600" />
+    <Category>hash_F7C35252</Category>
+    <VolumeCurveScale value="200" />
+   </Header>
+   <ContainerName>dlc_runt/runt</ContainerName>
+   <FileName>exhaust_high</FileName>
+   <WaveSlotIndex value="0" />
+  </Item>
+  <Item type="SimpleSound">
+   <Name>runt_engine_idle</Name>
+   <Header>
+    <Flags value="0x00208000" />
+    <Category>hash_F7C35252</Category>
+    <VolumeCurveScale value="200" />
+   </Header>
+   <ContainerName>dlc_runt/runt</ContainerName>
+   <FileName>engine_idle</FileName>
+   <WaveSlotIndex value="0" />
+  </Item>
+  <Item type="SimpleSound">
+   <Name>runt_exhaust_idle</Name>
+   <Header>
+    <Flags value="0x00208000" />
+    <Category>hash_F7C35252</Category>
+    <VolumeCurveScale value="200" />
+   </Header>
+   <ContainerName>dlc_runt/runt</ContainerName>
+   <FileName>exhaust_idle</FileName>
+   <WaveSlotIndex value="0" />
+  </Item>
+ </Items>
+</Dat54>
