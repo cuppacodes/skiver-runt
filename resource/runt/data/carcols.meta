@@ -925,6 +925,7 @@
           <modShopLabel>RUNT_BENTGRILLE</modShopLabel>
           <linkedModels>
             <Item>runt_shellworn</Item>
+            <Item>runt_lampworn</Item>
           </linkedModels>
           <turnOffBones>
             <Item>misc_s</Item>
@@ -3113,6 +3114,11 @@
         </Item>
         <Item>
           <modelName>runt_shellworn</modelName>
+          <bone>chassis</bone>
+          <turnOffExtra value="false" />
+        </Item>
+        <Item>
+          <modelName>runt_lampworn</modelName>
           <bone>chassis</bone>
           <turnOffExtra value="false" />
         </Item>
