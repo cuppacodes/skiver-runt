@@ -156,6 +156,9 @@ def install(dst):
 def release(tag):
     """publish the installable resource as GitHub release <tag> at HEAD. IAmGtaBoy's licence allows re-uploads of the
     Detroit sound only on gta5-mods.com, so the zip leaves it out and runs on the Phantom's vanilla engine sound."""
+    imgs = glob.glob(os.path.join(ROOT, "docs", "img", "*.jpg"))
+    if not imgs or min(map(os.path.getmtime, imgs)) < os.path.getmtime(os.path.join(BUILD, "runt_rig.blend")):
+        sys.exit("release: the README previews are older than the build: python tools/shots.py, then commit docs/img")
     git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     if git("diff", "HEAD", "--name-only") or git("rev-list", "@{u}..HEAD"):  # content, not line-ending stat noise
         sys.exit("release: commit and push first")

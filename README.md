@@ -2,15 +2,84 @@
 
 # Skiver Runt
 
-The **Skiver Runt** (spawn code `runt`), a mini 1940s-style semi tractor for FiveM: LODs and a `_hi.yft`, working
-lamps and plates, tuned metas, and a mod kit of DIY / wasteland parts.
+A mini 1940s-style semi tractor for FiveM (spawn code `runt`). It leaves the Skiver works in factory burgundy with
+a chrome grille, round headlamps and a green Detroit 6-71 under the bonnet; its mod kit turns it into anything from a
+stake-bed farm truck to a wasteland scrap hauler.
 
-The game assets (source .blend, the shipped .yft/.ytd, textures pulled from GTA) are not in this repo; `build/` is
-ignored. Scripts only.
+**[Download the latest release](https://github.com/cuppacodes/skiver-runt/releases/latest)** · GTA V Enhanced and
+legacy FiveM
 
-## Pipeline
+![Skiver Runt, factory fresh](docs/img/hero.jpg)
 
-Clone with `--recursive`: `parts/` is [vehicle-parts](https://github.com/cuppacodes/vehicle-parts) (the mesh builder
+| | |
+|---|---|
+| ![rear three-quarter](docs/img/rear.jpg) | ![side](docs/img/side.jpg) |
+| ![engine bay, bonnet up](docs/img/engine_bay.jpg) | ![cab interior](docs/img/cab.jpg) |
+
+### Factory fresh or wasteland
+
+| | |
+|---|---|
+| ![wasteland build, front](docs/img/wasteland.jpg) | ![wasteland build, rear](docs/img/wasteland_rear.jpg) |
+
+Rear decks:
+
+![rear deck options](docs/img/rear_decks.jpg)
+
+Liveries:
+
+![liveries](docs/img/liveries.jpg)
+
+## What you get
+
+- A full LOD chain under Rockstar's own layout: `runt_hi.yft` near the camera, then HIGH ~29k, MEDIUM ~20k, LOW ~8k
+  and VERYLOW ~4k tris.
+- Working headlamps, tail, brake, indicator and reverse lamps, number plates and live dash gauges.
+- A factory body drawn by the build: bonnet, radiator shell and grille, fenders and splash panels, louvred engine
+  sides, bar bumper, headlamps, steering wheel and the Detroit 6-71 engine.
+- A mod kit of 183 parts in 25 slots: 78 made for the Runt (below) plus 105 of GTA's own Benny's parts (16 steering
+  wheels, 15 gear knobs, 13 plate surrounds, 16 vanity plates, 45 bobbleheads).
+- Three liveries: Factory Fresh, Rust Bucket, Weathered.
+
+| Slot | Options |
+|---|---|
+| Skull | Goat Skull, Longhorn Skull, Ram Skull, Broken Horn, Skull + Spike Crown |
+| Grille Chains | Grille Chains, Heavy Tow Chain, Rope Lashing |
+| Grille | Bent Grille |
+| Front Bar | Push Bar, Tank Bumper, Cow Catcher, Winch Bumper |
+| Front Fenders | Fenders Removed, Bobbed Fenders, Tube Fenders |
+| Hood | Blower, Box Scoop, Misfit Rusty Hood |
+| Engine | Dominator V8 Swap |
+| Engine Sides | Sides Removed, Mesh Sides, Patchwork Sides |
+| Stacks | Slash-Cut Stacks, Rain-Cap Stacks, Bull-Horn Stacks, Shotgun Twins, Wrapped + Heat Shield, Trumpet Stacks |
+| Sunshade | No Sunshade, Short Peak, Long Rusty Peak, Louvred Visor, Mesh Visor, Canvas Awning, Slit Armour, Peak + Spot Lamps |
+| Roof | Roof Basket, Basket + Spare, Searchlight Bar |
+| Roof Horns | Horns Removed, Train Horns, Ship's Horn |
+| Cab Lights | Cab Lights Removed, Bullet Markers, Amber Beacon |
+| Cab Guard | Cab Guard, Headache Rack, Light Hoop, Exo Cage |
+| Door Armour | Door Plates, Window Bars, Plates + Window Bars |
+| Steering Wheel | Chain Steering Wheel |
+| Sides | Saddle Tanks, Rock Sliders, Plank Running Boards |
+| Mud Flaps | Rubber Mud Flaps, Conveyor-Belt Flaps |
+| Jerry Cans | Empty Rack, Jerry Cans, Olive Jerry Cans, Four Small Cans, Fuel + Water |
+| Tools | Shovels, Pick + Shovel, Sand Ladders, Hi-Lift Jack + Shovel |
+| Rear Deck | Fifth Wheel Removed, Spare Wheel Mount, Stake Bed, Steel Flatbed, Dropside Tray, Scrap Hauler, Gin-Pole Tow Rig, Water Bowser, Canvas Tilt, Low Tray |
+
+## Install
+
+1. Unzip the release into your server's `resources` folder (it holds `runt/`).
+2. Add `ensure runt` to `server.cfg`, or start it from txAdmin.
+3. Spawn `runt`. Mod it in any mod shop.
+
+The release runs on the vanilla Phantom engine sound. The Detroit 6-71 sound is IAmGtaBoy's (its licence allows
+re-uploads only on gta5-mods.com); building from source fetches it and builds it in (see Engine sound).
+
+## Build from source
+
+The game assets (the base model's .blend, the shipped .yft/.ytd, textures pulled from GTA) are not in this repo;
+`build/` is ignored. Scripts only.
+
+Clone with `--recursive`: `parts/` is [parts-library](https://github.com/cuppacodes/parts-library) (the mesh builder
 `lib/geo.py` and custom parts such as the Detroit 6-71 engine).
 
 `python build.py` runs every stage below, writes the mod kit (carcols kit 7813, labels in client.lua) into
@@ -29,6 +98,8 @@ Engine sound).
 | 3 export | `blender -b build/runt_rig.blend --python blender/export.py -- build/out` | `build/out/gen8` (legacy) and `build/out/gen9` (Enhanced), one `runt_<id>.yft` per mod, `mods.json` |
 
 Previews: `blender -b <blend> --python blender/preview.py -- <outdir> fr34 rl34 ...` (see its docstring for env options).
+README images: `python tools/shots.py` re-renders `docs/img`; run it and commit before each release and whenever the look
+changes.
 Asset checks: `tools/assetinfo` (CodeWalker.Core; `info`, `extract`, `game ...`).
 
 Research notes for the mod parts: [docs/mods_research.md](docs/mods_research.md).
@@ -48,6 +119,11 @@ replacing the Phantom's vanilla `rig_2`. `vehicles.meta` points at it with `audi
   the CodeWalker clone in `tools/assetinfo/CodeWalker`:
   `dotnet build tools/audiobuild -c Release -o tools/audiobuild/bin` (a local SDK: `~/.dotnet-sdk8/dotnet.exe`).
   `audiobuild dumprel '\game.dat151.rel' out.xml` dumps the vanilla config to read (keep it out of git).
+
+## Credits
+
+- Engine sound: IAmGtaBoy, [Detroit 6-71 Diesel Sound Mod](https://www.gta5-mods.com/vehicles/detroit-6-71-diesel-sound-mod).
+- The mesh builder and engine part: [parts-library](https://github.com/cuppacodes/parts-library).
 
 ## Licence
 

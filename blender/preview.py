@@ -58,11 +58,14 @@ def flat_mat(n, c, rough=0.5):
 
 # the tyre shader's alpha hides the tyres in EEVEE: draw them in plain rubber
 rubber = flat_mat("pv_rubber", (0.02, 0.02, 0.02), 0.8)
+dials = flat_mat("pv_dials", (0.01, 0.01, 0.01), 0.2)
 for o in bpy.data.objects:
     if o.type == "MESH":
         for i, m in enumerate(o.data.materials):
             if m and "tyre" in m.name:
                 o.data.materials[i] = rubber
+            if m and m.name.startswith("script_rt_"):  # live gauges: the game draws these render targets
+                o.data.materials[i] = dials
 if os.environ.get("PREVIEW_PRIMARY"):  # tint the body paint's base (the game's paint colour), linear r,g,b
     col = (*map(float, os.environ["PREVIEW_PRIMARY"].split(",")), 1.0)
     for m in bpy.data.materials:
