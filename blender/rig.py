@@ -527,7 +527,8 @@ def build_lods():
         lods = o.sz_lods
         lods.active_lod_level = LODLevel.HIGH
         full = lods.high.mesh
-        lods.very_high.mesh = full
+        if not o.get("own_vh"):  # mods.improve_stock drew a finer VERY HIGH for this one
+            lods.very_high.mesh = full
         base = o.name.split(".")[0]
         n = tris(full)
         meshes = [lods.get_lod(l).mesh for l in LEVELS]

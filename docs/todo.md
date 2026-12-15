@@ -18,20 +18,22 @@ Running list (newest asks at the top of "Next"). Done items move to the bottom.
         leather grade (tools/textures.py RESTYLE, tears squashed to scuffs).
   - [x] Build, install, restart, broadcast; README previews (shots.py); commit.
   - [ ] Livery on mod parts: check in game that Rust Bucket also rusts the second-paint mod parts (separate yfts).
-  - [ ] Stock engine (Detroit 6-71, parts/engines/detroit_6071.py): looks plain and boring, needs a big detail pass.
-        In progress (background agent): VERY HIGH level (q=2.0) for the _hi file, HIGH <= 4k; then mods.py/rig.py
-        must keep that level for VH instead of copying HIGH.
+  - [x] Stock engine (Detroit 6-71, parts/engines/detroit_6071.py): detail pass, with its own VERY HIGH level (15.2k
+        tris, only in runt_hi.yft; mods.VERY_HIGH). In game: look at it close up with the bonnet open.
+  - [x] Stone Guard stopped at the bumper: it now runs down to the bottom rail.
   - [x] More grilles: Waterfall, Horizontal Bars, Egg-Crate, Painted, Radiator Shutters, Wire Mesh, Stone Guard (each
         brings the factory shell, core, headlamps and badges; misc_s hidden). In game: check them in the shop.
   - [x] Rear decks, first quality pass: clean wood (grain along the planks), canvas and enamel textures; skid strips
         and ribbed steel floors, channel rub rails, rear reflectors, lockers under the back corners (flatbed, dropside,
         tow rig), flatbed ladder headboard + stake pockets, dropside pressed ribs, bowser weld seams, locker doors, hose
-        reel. More passes welcome (scrap hauler load, low tray).
+        reel. Scrap Hauler carries a radiator and a pipe bundle. Low Tray could take another pass.
   - [ ] Gin-Pole Tow Rig: rebuilt (box-section A-frame, sheave block, geared winch, stays with turnbuckles, tow bar,
         chocks); the hook (prop_vehicle_hook) and steel rope are live: resource/runt/tow.lua + server.lua (OneSync relay),
         sheave at TOW_SHEAVE = (0, -2.10, 1.45). Installed. In game (user): the 8-step list in the tow-rig commit;
         tune HAND_POS/HAND_ROT/HOOKED_ROT in tow.lua after a first look.
 
+- runt_hi.yft is 120k tris (vanilla Speedo: 45k), 54k of them the base model's chassis and cab inside: trim that mesh if
+  frame time suffers within 15 m.
 - Detroit engine sound in game (client check): loudness against the Phantom's (MasterVolume 700, loops at -600),
   the rpm crossfade between the low and high loops, idle. Tune runt_game.dat151.xml if it is off.
 - In-game check on a client (only once the user says client testing is OK): every mod slot in a mod shop,

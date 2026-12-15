@@ -23,7 +23,7 @@ SHOTS = [  # (file name, preview.py camera, env)
     ("hero", FRONT, PAINT),
     ("rear", REAR, PAINT),
     ("side", SIDE, PAINT),
-    ("engine_bay", "-2.2,3.7,2.1@0,1.6,0.3", {**PAINT, "PREVIEW_OPEN": "bonnet:55"}),
+    ("engine_bay", "-1.2,3.0,2.2@0,1.45,0.4", {**PAINT, "PREVIEW_OPEN": "bonnet:55"}),
     ("cab", "0.35,0.0,0.95@-0.35,0.75,0.55", PAINT),  # from the passenger seat
     ("wasteland", FRONT, WASTELAND),
     ("wasteland_rear", REAR, WASTELAND),
@@ -41,7 +41,7 @@ def main(want):
             continue
         r = subprocess.run([BLENDER, "-b", os.path.join(ROOT, "build", "runt_rig.blend"), "--python",
                             os.path.join(ROOT, "blender", "preview.py"), "--", tmp, f"{name}={cam}"],
-                           env={**os.environ, "PREVIEW_RES": "1280,720", **env}, capture_output=True, text=True, errors="replace")
+                           env={**os.environ, "PREVIEW_RES": "1280,720", "PREVIEW_LOD": "VERYHIGH", **env}, capture_output=True, text=True, errors="replace")
         png = os.path.join(tmp, name + ".png")
         if not os.path.exists(png):
             sys.exit(f"{name}: no render\n{r.stdout[-2000:]}{r.stderr[-2000:]}")

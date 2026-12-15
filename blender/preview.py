@@ -2,7 +2,7 @@
 
 blender -b file.blend --python blender/preview.py -- <outdir> [view ...]
 views: fr34 fl34 rl34 rr34 front rear side top under, or name=cx,cy,cz@tx,ty,tz for a one-off camera.
-env: PREVIEW_LOD=MEDIUM|LOW|VERYLOW shows that LOD (parts without one hidden); PREVIEW_HIDE=a,b hides objects by
+env: PREVIEW_LOD=VERYHIGH|MEDIUM|LOW|VERYLOW shows that LOD (parts without one hidden, or HIGH for VERYHIGH); PREVIEW_HIDE=a,b hides objects by
 name prefix; PREVIEW_MODS=all|id,id shows mod parts (objects named mod_<id>, hidden otherwise); PREVIEW_RES=w,h.
 Only the left wheels are modelled (the game mirrors them): look from -x to see the tyres.
 PREVIEW_CLAY=1 draws everything in one grey clay (shapes, not textures). PREVIEW_PRIMARY=r,g,b (linear) tints the body
@@ -31,8 +31,8 @@ if os.environ.get("PREVIEW_LOD"):
     for o in bpy.data.objects:
         if o.type == "MESH" and getattr(o, "sollum_type", "") == "sollumz_drawable_model":
             me = o.sz_lods.get_lod(lvl).mesh
-            if me is None:
-                o.hide_render = True
+            if me is None:  # no VERY HIGH (mods): the game shows their HIGH up close
+                o.hide_render = lvl != LODLevel.VERYHIGH
             else:
                 o.data = me
 mods = set(filter(None, os.environ.get("PREVIEW_MODS", "").split(",")))

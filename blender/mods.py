@@ -2061,24 +2061,26 @@ def mesh_grille(b, k, q):
 
 
 def stone_guard(b, k, q):
-    """the factory bars behind a stone guard: round bars in a hoop standing 7 cm proud, a strap across, bolted to the
-    shell on four brackets."""
+    """the factory bars behind a stone guard over the whole grille, down past the bumper to the bottom rail: round
+    bars in a hoop standing 7 cm proud of the upper tier, straps across above and below the bumper, bolted to the shell
+    on four brackets."""
     bars_factory(b, k, q)
     m = k.m["paint2"]
-    yo, z0, z1 = 0.07, -0.02, 0.395
+    yo, z0, z1 = 0.07, -0.355, 0.395
     gy = lambda p: V((p.x, grille_face(p.x) + yo, p.z))
     hoop = loop_path([(-0.305, 0, z0), (0.305, 0, z0), (0.305, 0, z1), (-0.305, 0, z1)], 0.05, S(4, q, 2))
     hoop = resample(hoop + hoop[:1], 0.06)[:-1]
     b.tube([gy(p) for p in hoop], 0.011, m, segs=S(8, q, 5), closed=True)
     for x in (-0.23, -0.14, -0.05, 0.05, 0.14, 0.23):
         b.tube([gy(V((x, 0, z))) for z in (z0, (z0 + z1) / 2, z1)], 0.007, m, segs=S(6, q, 4))
-    flat_strip(b, m, -0.30, 0.30, 0.17, False, 0.03, 0.006, q, proud=yo + 0.012)
+    for zs in (0.17, -0.27):
+        flat_strip(b, m, -0.30, 0.30, zs, False, 0.03, 0.006, q, proud=yo + 0.012)
     for sx in (-1, 1):
-        for z in (z0 + 0.04, z1 - 0.04):
+        for z, lower in ((z0 + 0.04, True), (z1 - 0.04, False)):
             p = gy(V((sx * 0.305, 0, z)))
-            b.bar(p, (sx * 0.335, grille_face(0.335) - 0.005, z), 0.03, 0.006, m, up=(0, 0, 1))
+            b.bar(p, (sx * 0.335, grille_face(0.335, lower) - 0.005, z), 0.03, 0.006, m, up=(0, 0, 1))
             if q >= 0.5:
-                b.bolt((sx * 0.322, grille_face(0.322) + 0.03, z + 0.003), (0, 0, 1), k.m["galv"], r=0.007)
+                b.bolt((sx * 0.322, (p.y + grille_face(0.335, lower)) / 2, z + 0.003), (0, 0, 1), k.m["galv"], r=0.007)
 
 
 grille_factory = grille_with(bars_factory)
@@ -2398,6 +2400,24 @@ def scrap_bed(b, k, q):
     tyre(b, k, q, V((0.42, DYM - 0.18, DZT + 0.14)), (0.25, 0.05, 1), r=0.32, w=0.16, rim=0.18)
     b.box((0.45, DYM + 0.29, DZT + 0.13), (0.3, 0.26, 0.26), m["wood"])
     b.box((0.45, DYM + 0.29, DZT + 0.27), (0.31, 0.27, 0.02), m["wood"])
+    # a radiator leaning on the headboard: galvanised tanks top and bottom, mesh core, a stub of hose
+    lean = Matrix.Rotation(math.radians(-14), 4, "X")  # top back against the headboard
+    rc = V((0.0, DY0 - 0.1, DZT + 0.24))
+    for dz in (-0.21, 0.21):
+        b.box(rc + lean @ V((0, 0, dz)), (0.5, 0.07, 0.06), m["galv"], rot=lean)
+    b.box(rc, (0.46, 0.05, 0.36), m["rubber"], rot=lean)
+    if q >= 0.5:
+        b.sheet([[rc + lean @ V((x, 0.027, z)) for z in (0.18, -0.18)] for x in (-0.23, 0.23)], lean @ V((0, -0.002, 0)), m["mesh"],
+                m["mesh"], edges=False)
+        b.cyl(rc + lean @ V((0.15, 0, 0.24)), rc + lean @ V((0.15, 0, 0.32)), 0.022, m["rubber"], segs=8)
+    # a bundle of scrap pipe along the back, lashed with wire
+    for i, (x, z, r) in enumerate(((-0.2, 0.03, 0.03), (-0.135, 0.03, 0.03), (-0.07, 0.025, 0.025), (-0.17, 0.085, 0.028),
+                                   (-0.105, 0.08, 0.025))):
+        y0, y1 = DY1 + 0.06 + 0.02 * i, DY0 - 0.62 - 0.03 * i
+        b.cyl((x, y0, DZT + 0.008 + z), (x, y1, DZT + 0.008 + z), r, m["galv" if i % 2 else "paint2"], segs=S(10, q, 6))  # on the ribs
+    if q >= 0.5:
+        for y in (DY1 + 0.2, DY0 - 0.75):
+            b.cyl((-0.235, y, DZT + 0.068), (-0.035, y, DZT + 0.068), 0.004, m["galv"], segs=4, caps=False)
 
 
 TOW_SHEAVE = V((0.0, -2.10, 1.45))  # where the live rope leaves the sheave's back: SHEAVE in resource/runt/tow.lua
@@ -2775,13 +2795,21 @@ def tris(me):
     return sum(len(p.vertices) - 2 for p in me.polygons)
 
 
+VERY_HIGH = {"engine": 2.0}  # parts drawn finer still for the _hi model (seen within 15 m): detail q
+
+
 def improve_stock(k, log):
-    """rebuild the split stock pieces (before the main LODs are built)."""
+    """rebuild the split stock pieces (before the main LODs are built). A part in VERY_HIGH gets its own VERY HIGH
+    mesh (o["own_vh"]: rig.build_lods keeps it); the rest show their HIGH mesh there."""
     for name, fn in STOCK_REBUILD.items():
         o = k.stock[name]
         bone = o.vertex_groups[0].name
         meshes = []
-        for q, lvl in ((1.0, LODLevel.HIGH), (0.5, LODLevel.MEDIUM), (0.25, LODLevel.LOW), (0.15, LODLevel.VERYLOW)):
+        levels = ((1.0, LODLevel.HIGH), (0.5, LODLevel.MEDIUM), (0.25, LODLevel.LOW), (0.15, LODLevel.VERYLOW))
+        if name in VERY_HIGH:
+            levels += ((VERY_HIGH[name], LODLevel.VERYHIGH),)
+            o["own_vh"] = True
+        for q, lvl in levels:
             me = new_mesh(f"{name}_{lvl.name.lower()}")
             b = geo.Builder(me, [], skin=True)
             fn(b, k, q)

@@ -32,12 +32,12 @@ Liveries:
 
 ## What you get
 
-- A full LOD chain under Rockstar's own layout: `runt_hi.yft` near the camera, then HIGH ~29k, MEDIUM ~20k, LOW ~8k
+- A full LOD chain under Rockstar's own layout: `runt_hi.yft` near the camera, then HIGH ~32k, MEDIUM ~22k, LOW ~9k
   and VERYLOW ~4k tris.
 - Working headlamps, tail, brake, indicator and reverse lamps, number plates and live dash gauges.
 - A factory body drawn by the build: bonnet, radiator shell and grille, fenders and splash panels, louvred engine
   sides, bar bumper, headlamps, steering wheel and the Detroit 6-71 engine.
-- A mod kit of 183 parts in 25 slots: 78 made for the Runt (below) plus 105 of GTA's own Benny's parts (16 steering
+- A mod kit of 190 parts in 25 slots: 85 made for the Runt (below) plus 105 of GTA's own Benny's parts (16 steering
   wheels, 15 gear knobs, 13 plate surrounds, 16 vanity plates, 45 bobbleheads).
 - Three liveries: Factory Fresh, Rust Bucket, Weathered.
 
